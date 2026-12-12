@@ -68,7 +68,7 @@ module.exports = function createTelegramBot(ctx) {
   const red = (text, data) => ({ text, callback_data: data, style: 'danger' });
   const backButton = data => red('ࢪجــو؏', data);
   const cancelRows = [[red('إلغاء', 'cancel')]];
-  const websiteButton = { text: 'موقعنا الإلكتروني', url: ctx.PUBLIC_URL || 'https://goo-host.up.railway.app/', style: 'success' };
+  const websiteButton = { text: 'موقعنا الإلكتروني', url: ctx.PUBLIC_URL || 'https://ico-host.up.railway.app/', style: 'success' };
   const BRAND = ctx.BRAND_NAME;
   // Blue button with the platform name. It is added to every message the bot sends
   const brandButton = { text: BRAND, url: `https://t.me/${ctx.BOT_USERNAME}`, style: 'primary' };
