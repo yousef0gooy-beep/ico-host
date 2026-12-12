@@ -1655,4 +1655,4 @@ server.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already in use` : e.message);
   process.exit(1);
 });
-server.listen(PORT, () => console.log(`IᑕO ᘜOO ᕼOՏT running on http://localhost:${PORT}`));
+server.listen(PORT, '0.0.0.0', () => console.log(`IᑕO ᘜOO ᕼOՏT listening on 0.0.0.0:${PORT}`));
