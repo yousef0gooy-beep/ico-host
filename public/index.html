@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>IᑕO ᘜOO ᕼOՏT</title>
+<meta name="description" content="Host websites, Python, JavaScript, PHP and Java bots, and photos in one panel.">
+<meta name="theme-color" content="#060914">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icon-512.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+:root{--bg:#060914;--card:rgba(14,20,38,.78);--line:rgba(120,140,255,.16);--txt:#e2e8f0;--muted:#8b97b5;--cyan:#22d3ee;--indigo:#6366f1;--violet:#8b5cf6;--green:#10b981;--red:#f43f5e;--amber:#f59e0b;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:Tahoma,'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);font-size:15px;min-height:100vh;min-height:100dvh;padding:14px;overflow-x:hidden;line-height:1.5}
+@supports (padding:max(0px)){body{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}}
+body::before,body::after{content:"";position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(100px);opacity:.22;pointer-events:none;z-index:0;animation:drift 22s ease-in-out infinite alternate}
+body::before{background:var(--indigo);top:-28vmax;left:-22vmax}
+body::after{background:var(--cyan);bottom:-28vmax;right:-22vmax;animation-delay:-11s}
+@keyframes drift{to{transform:translate(8vw,6vh) scale(1.12)}}
+#app,#toasts{position:relative;z-index:1}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* ---- keyframes ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes shine{to{transform:translateX(120%)}}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
+
+/* ---- entrance animations ---- */
+.wrap,.auth,#panel>*,.card,.modal{animation:fadeUp .5s var(--ease) backwards}
+.modal{animation:popIn .35s var(--ease) backwards}
+.modal-bg{animation:fadeIn .25s ease backwards;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.grid>*{animation:popIn .45s var(--ease) backwards}
+.grid>:nth-child(2){animation-delay:.05s}.grid>:nth-child(3){animation-delay:.1s}.grid>:nth-child(4){animation-delay:.15s}
+.grid>:nth-child(5){animation-delay:.2s}.grid>:nth-child(6){animation-delay:.25s}.grid>:nth-child(n+7){animation-delay:.3s}
+
+/* ---- layout ---- */
+.wrap{max-width:1100px;margin:0 auto;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 50px -28px rgba(0,0,0,.7);transition:border-color .3s,box-shadow .35s;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 18px}
+.brand{font-weight:800;color:var(--cyan);font-size:18px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;transition:transform .3s var(--ease)}
+.brand i{animation:float 3.5s ease-in-out infinite}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+h2{font-size:19px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 i{color:var(--cyan)}
+h3{font-size:15px;margin:14px 0 8px;color:#cbd5e1}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.mt{margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1/-1}
+.form label,label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+code{font-family:Consolas,monospace;font-size:12px;direction:ltr;unicode-bidi:embed}
+
+/* ---- inputs ---- */
+input,select,textarea{width:100%;min-width:0;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(7,11,24,.8);color:var(--txt);font-family:inherit;font-size:14px;transition:border-color .25s,box-shadow .25s,background .25s}
+input[type=checkbox]{width:auto;accent-color:var(--cyan)}
+input:hover,select:hover,textarea:hover{border-color:rgba(120,140,255,.4)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.14);background:#0a1024}
+textarea{font-family:Consolas,monospace;min-height:280px;direction:ltr}
+
+/* ---- buttons ---- */
+button,.btn{position:relative;overflow:hidden;font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:40px;color:#fff;cursor:pointer;background:linear-gradient(120deg,var(--indigo),var(--cyan));display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;transition:transform .2s var(--ease),box-shadow .3s,filter .3s,border-color .3s,color .3s}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+button:active:not(:disabled){transform:scale(.95)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button i{transition:transform .35s var(--ease)}
+button.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt)}
+button.red{background:linear-gradient(120deg,#be123c,var(--red))}
+button.green{background:linear-gradient(120deg,#059669,var(--green))}
+button.sm{padding:6px 10px;min-height:32px;font-size:12px;border-radius:9px}
+.fbtn.on{color:var(--cyan);border-color:var(--cyan);background:rgba(34,211,238,.08)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+/* hover effects only where a real mouse exists, so touch screens don't get sticky hover states */
+@media (hover:hover) and (pointer:fine){
+  .brand:hover{transform:translateX(-3px)}
+  button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(99,102,241,.8);filter:brightness(1.08)}
+  button:hover:not(:disabled)::after{animation:shine .8s var(--ease)}
+  button:hover:not(:disabled) i{transform:scale(1.15)}
+  button.ghost:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px rgba(34,211,238,.3),0 10px 24px -12px rgba(34,211,238,.6);filter:none}
+  .srv:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.55);box-shadow:0 22px 40px -20px rgba(34,211,238,.4)}
+  .srv:hover .ico{transform:rotate(-6deg) scale(1.08)}
+  .stat:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.4);box-shadow:0 14px 28px -16px rgba(34,211,238,.5)}
+  .side a:hover{background:rgba(255,255,255,.05);color:#fff;transform:translateX(-4px)}
+  .item:hover{transform:translateX(-3px);border-color:rgba(34,211,238,.35)}
+  .drop:hover{border-color:var(--cyan);color:var(--txt);background:rgba(34,211,238,.05)}
+  .table tbody tr:hover{background:rgba(255,255,255,.03)}
+  .gallery .card:hover img{transform:scale(1.04)}
+}
+.srv{cursor:pointer;margin:0;transition:transform .35s var(--ease),border-color .3s,box-shadow .35s}
+.srv:active{transform:scale(.98)}
+.tabs button{flex:1;background:transparent;border:0;color:var(--muted);box-shadow:none;padding:9px 6px;font-size:13px}
+.tabs button::after{display:none}
+.tabs button.on{color:#fff;background:linear-gradient(120deg,var(--indigo),var(--violet));box-shadow:0 8px 20px -10px var(--indigo);animation:popIn .4s var(--ease)}
+@media (pointer:coarse){
+  button{min-height:44px}
+  button.sm{min-height:38px;padding:8px 12px}
+  .tabs button{min-height:44px}
+  .side a{padding:12px 14px}
+}
+
+/* ---- badges, bars, stats ---- */
+.badge{display:inline-flex;gap:5px;align-items:center;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid;animation:fadeIn .4s ease backwards;white-space:nowrap}
+.badge.ok{color:var(--green);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1)}
+.badge.ok i{animation:pulse 2s infinite;border-radius:50%}
+.badge.off{color:var(--red);border-color:rgba(244,63,94,.4);background:rgba(244,63,94,.1)}
+.badge.warn{color:var(--amber);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.1)}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--indigo),var(--cyan));transition:width .8s var(--ease)}
+.bar>i.warn{background:linear-gradient(90deg,var(--amber),var(--red))}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:10px}
+.stat{padding:14px;border-radius:14px;background:rgba(7,11,24,.7);border:1px solid var(--line);transition:transform .35s var(--ease),border-color .3s,box-shadow .3s;min-width:0}
+.stat b{display:block;font-size:20px;overflow-wrap:anywhere}
+.stat span{font-size:12px;color:var(--muted)}
+/* 14-day bar chart */
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;padding:10px 4px 0;direction:ltr}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .fill{width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--cyan),var(--indigo));min-height:2px;transition:height .8s var(--ease)}
+.chart .lbl{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.chart .val{font-size:11px;color:var(--txt);margin-bottom:3px}
+
+/* ---- server cards ---- */
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(99,102,241,.35),rgba(34,211,238,.2));color:var(--cyan);font-size:20px;flex:0 0 auto;overflow:hidden;transition:transform .4s var(--ease)}
+.ico img{width:100%;height:100%;object-fit:cover}
+/* Each server type has its own shape on the card: website = diamond star, bot = shield, photos = crystal */
+.ico.shape-website{border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:linear-gradient(135deg,rgba(99,102,241,.5),rgba(139,92,246,.3));box-shadow:0 0 20px rgba(99,102,241,.4)}
+.ico.shape-bot{border-radius:0;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);background:linear-gradient(135deg,rgba(34,211,238,.5),rgba(6,182,212,.3));box-shadow:0 0 20px rgba(34,211,238,.4)}
+.ico.shape-photo{clip-path:polygon(50% 0%,80% 10%,100% 35%,100% 70%,80% 90%,50% 100%,20% 90%,0% 70%,0% 35%,20% 10%);background:linear-gradient(135deg,rgba(16,185,129,.5),rgba(5,150,105,.3));box-shadow:0 0 20px rgba(16,185,129,.4)}
+/* VPS-style overview tiles and terminal */
+.vps-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:10px}
+.vps-tiles .stat .bar{margin-top:8px}
+.term{background:#050811;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:220px;max-height:420px;overflow:auto;direction:ltr;text-align:left;color:#d1fae5}
+.addr{font-family:Consolas,monospace;font-size:12px;color:var(--cyan);background:rgba(7,11,24,.8);padding:8px 10px;border-radius:10px;border:1px dashed var(--line);word-break:break-all;direction:ltr;text-align:left}
+
+/* ---- layout with side nav ---- */
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:start}
+.side{padding:8px}
+.side a{display:flex;gap:9px;align-items:center;padding:11px 13px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:700;margin-bottom:4px;transition:background .3s,color .3s,transform .35s var(--ease)}
+.side a.on{background:linear-gradient(120deg,rgba(99,102,241,.35),rgba(34,211,238,.15));color:#fff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.25);animation:slideIn .45s var(--ease) backwards}
+.side a.on i{color:var(--cyan)}
+
+/* ---- terminal, table, gallery ---- */
+.term{background:#02040c;border:1px solid #13204a;border-radius:14px;padding:12px;height:380px;overflow:auto;font-family:Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .t{color:#475569}.term .ok{color:var(--green)}.term .warn{color:var(--amber)}.term .err{color:var(--red)}.term .info{color:var(--cyan)}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th,.table td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.table th{color:var(--muted);white-space:nowrap}
+.table tr{transition:background .25s}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:10px}
+.gallery .card{padding:8px;margin:0}
+.gallery img{width:100%;height:120px;object-fit:cover;border-radius:10px;background:rgba(7,11,24,.8);transition:transform .4s var(--ease)}
+.item{display:flex;gap:10px;align-items:center;padding:11px;border-radius:12px;background:rgba(7,11,24,.7);border:1px solid var(--line);margin-bottom:7px;flex-wrap:wrap;transition:transform .3s var(--ease),border-color .3s;animation:slideIn .4s var(--ease) backwards}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:20px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .3s,background .3s,color .3s}
+.notice{padding:11px 13px;border-radius:12px;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.25);font-size:13px;line-height:1.7;margin:10px 0}
+.notice i{color:var(--cyan)}
+.pre{font-family:Consolas,monospace;font-size:12px;direction:ltr;text-align:left;white-space:pre;overflow-x:auto;-webkit-overflow-scrolling:touch;background:#02040c;border:1px solid #13204a;border-radius:12px;padding:12px;margin-top:8px;max-width:100%}
+.mask{letter-spacing:2px;color:var(--muted)}
+
+/* ---- auth screen ---- */
+.auth{max-width:420px;margin:6vh auto}
+.auth-card{padding:30px 26px;border-radius:24px;background:linear-gradient(180deg,rgba(22,30,58,.92),rgba(10,14,30,.92));position:relative;overflow:hidden}
+.auth-card::before{content:"";position:absolute;inset:-1px;border-radius:24px;padding:1px;background:linear-gradient(120deg,var(--indigo),transparent 40%,var(--cyan));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7}
+.orb{width:74px;height:74px;margin:0 auto 12px;border-radius:24px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--cyan));box-shadow:0 16px 40px -10px rgba(99,102,241,.8);animation:float 4s ease-in-out infinite}
+.auth form>*+*{margin-top:10px}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(5,8,20,.65)}
+.auth .tabs{margin-bottom:14px}
+
+/* ---- modal & toasts ---- */
+.modal-bg{position:fixed;inset:0;background:rgba(3,5,12,.7);display:grid;place-items:center;padding:14px;z-index:50}
+.modal{background:rgba(14,20,38,.97);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(560px,100%);max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);-webkit-overflow-scrolling:touch}
+.toasts{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column;gap:8px;z-index:60;max-width:calc(100vw - 32px)}
+.toast{background:rgba(15,23,48,.97);border:1px solid var(--line);border-left:4px solid var(--green);padding:11px 15px;border-radius:12px;font-size:14px;max-width:340px;box-shadow:0 14px 30px -12px rgba(0,0,0,.7);animation:slideIn .4s var(--ease) backwards;transition:opacity .3s,transform .3s}
+.toast.err{border-left-color:var(--red)}
+.toast.info{border-left-color:var(--cyan)}
+.toast.out{opacity:0;transform:translateY(8px)}
+
+/* ================= Responsive: phones and small tablets ================= */
+@media(max-width:700px){
+  /* 16px inputs stop iOS from zooming the page when a field is focused */
+  input,select,textarea{font-size:16px}
+  .layout{grid-template-columns:1fr}
+  .side{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .side::-webkit-scrollbar{display:none}
+  .side a{white-space:nowrap;margin:0;flex:0 0 auto}
+  .form{grid-template-columns:1fr}
+  .term{height:260px}
+  textarea{min-height:50vh;min-height:50dvh}
+  .top{padding:10px 12px}
+  .card{padding:16px;border-radius:16px}
+  .auth{margin:3vh auto}
+  .auth-card{padding:24px 20px}
+  .stat b{font-size:18px}
+  .modal-bg{place-items:end center;padding:0}
+  .modal{width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;padding:18px 16px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  .toasts{left:12px;right:12px;bottom:12px;max-width:none}
+  .toast{max-width:none}
+  body::before,body::after{filter:blur(60px)}
+  .table th,.table td{padding:8px}
+  .chart{height:120px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- login photo ---- */
+.auth-photo{display:block;width:calc(100% + 52px);height:250px;object-fit:cover;object-position:50% 26%;margin:-30px -26px 18px;border-radius:24px 24px 0 0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--muted);text-decoration:none;margin:0 0 12px;font-size:14px}
+.back:hover{color:var(--txt)}
+
+/* ---- landing page (before log in) ---- */
+.land{position:relative;max-width:1100px;margin:0 auto}
+.land-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--txt);text-decoration:none;font-weight:700;font-size:18px}
+.brand img{width:38px;height:38px;border-radius:12px;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(99,102,241,.35)}
+.btn-glow,.btn-ghost{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:14px;border:0;font:inherit;font-weight:700;color:#fff;text-decoration:none;cursor:pointer;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s,filter .25s}
+.btn-glow{background:linear-gradient(120deg,var(--indigo),var(--violet),var(--cyan));background-size:200% 200%;animation:shift 6s ease infinite;box-shadow:0 10px 30px -8px rgba(99,102,241,.7)}
+.btn-ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt)}
+.btn-glow::after,.btn-ghost::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
+.btn-glow:hover,.btn-ghost:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.08)}
+.btn-glow:hover::after,.btn-ghost:hover::after{transform:translateX(120%)}
+.btn-glow:active,.btn-ghost:active{transform:scale(.95)}
+.btn-glow.big,.btn-ghost.big{min-height:54px;padding:0 28px;font-size:16px}
+.btn-glow.sm{min-height:42px;padding:0 16px;font-size:14px;width:100%}
+@keyframes shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero{position:relative;text-align:center;padding:64px 8px 56px}
+.hero-orbs i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;pointer-events:none;animation:float 9s ease-in-out infinite alternate}
+.hero-orbs i:nth-child(1){width:260px;height:260px;background:var(--indigo);left:6%;top:0}
+.hero-orbs i:nth-child(2){width:220px;height:220px;background:var(--cyan);right:4%;top:30%;animation-delay:-4s}
+.hero-orbs i:nth-child(3){width:180px;height:180px;background:var(--violet);left:40%;bottom:-40px;animation-delay:-7s}
+@keyframes float{to{transform:translate(30px,-24px) scale(1.1)}}
+.eyebrow{position:relative;display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;color:var(--cyan)}
+.hero h1{position:relative;font-size:clamp(30px,6vw,58px);line-height:1.12;margin:18px 0 14px;font-weight:800}
+.grad{background:linear-gradient(90deg,var(--cyan),var(--indigo),var(--violet),var(--cyan));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite}
+@keyframes shimmer{to{background-position:300% 0}}
+.hero p{position:relative;max-width:620px;margin:0 auto;color:var(--muted);font-size:17px}
+.hero-cta{position:relative;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 46px}
+.feat{padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--card);transition:transform .35s var(--ease),border-color .3s}
+.feat:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.5)}
+.feat i{font-size:22px;background:linear-gradient(120deg,var(--cyan),var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px;display:block}
+.feat h3{font-size:16px;margin-bottom:6px}
+.feat p{color:var(--muted);font-size:14px}
+.plans-wrap{text-align:center;padding:10px 0 40px}
+.plans-wrap h2{font-size:30px;margin-bottom:6px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:24px;text-align:start}
+.plan{position:relative;height:100%;padding:26px 22px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(22,30,58,.92),rgba(10,14,30,.92));cursor:pointer;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s,border-color .3s,box-shadow .3s}
+.plan:hover{box-shadow:0 20px 50px -20px rgba(99,102,241,.6)}
+.plan.hot{border-color:rgba(139,92,246,.6)}
+.plan.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.35),0 24px 60px -18px rgba(34,211,238,.55)}
+.plan h3{font-size:20px}
+.price{font-size:28px;font-weight:800;margin:8px 0 14px;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.plan ul{list-style:none;display:grid;gap:8px;margin-bottom:18px;color:var(--muted);font-size:14px}
+.plan li i{color:var(--green);margin-inline-end:6px}
+.badge-hot{position:absolute;top:-12px;right:18px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;background:linear-gradient(90deg,var(--indigo),var(--violet));box-shadow:0 6px 18px -6px rgba(139,92,246,.8)}
+.pick{margin:26px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--muted)}
+.pick b{color:var(--txt)}
+.contact{text-align:center;padding:36px 0 18px;border-top:1px solid var(--line)}
+.contact h3{font-size:18px;margin-bottom:16px}
+.contact-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.contact-row .btn-glow{min-width:170px}
+.c-wa{background:linear-gradient(120deg,#25d366,#128c7e)!important;box-shadow:0 10px 30px -8px rgba(37,211,102,.6)!important}
+.c-tg{background:linear-gradient(120deg,#2aabee,#1d6fb8)!important;box-shadow:0 10px 30px -8px rgba(34,158,217,.6)!important}
+.c-mail{background:linear-gradient(120deg,#f43f5e,#f59e0b)!important;box-shadow:0 10px 30px -8px rgba(244,63,94,.5)!important}
+.land-foot{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 6px}
+/* click effect: a ring and sparks fly out of the pointer */
+.fx{position:fixed;width:0;height:0;z-index:999;pointer-events:none}
+.fx i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 95% 65%);box-shadow:0 0 10px hsl(var(--h) 95% 65%);animation:fly .8s var(--ease) forwards}
+.fx .ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:2px solid var(--cyan);animation:ring .6s ease-out forwards}
+@keyframes fly{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(2.6);opacity:0}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+/* ---- particle canvas ---- */
+#particles-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35}
+/* ---- hero background image with overlay ---- */
+.hero-bg{position:absolute;inset:0;overflow:hidden;border-radius:28px;z-index:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(1.4) brightness(.45)}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,8,20,.4) 0%,rgba(5,8,20,.85) 100%)}
+.hero>*:not(.hero-bg,.hero-orbs){position:relative;z-index:1}
+/* ---- glowing server shape animations ---- */
+.ico.shape-website{animation:iconGlow1 4s ease-in-out infinite alternate}
+.ico.shape-bot{animation:iconGlow2 4s ease-in-out infinite alternate}
+.ico.shape-photo{animation:iconGlow3 4s ease-in-out infinite alternate}
+@keyframes iconGlow1{from{filter:drop-shadow(0 0 6px rgba(99,102,241,.6))}to{filter:drop-shadow(0 0 18px rgba(139,92,246,.9))}}
+@keyframes iconGlow2{from{filter:drop-shadow(0 0 6px rgba(34,211,238,.6))}to{filter:drop-shadow(0 0 18px rgba(6,182,212,.9))}}
+@keyframes iconGlow3{from{filter:drop-shadow(0 0 6px rgba(16,185,129,.6))}to{filter:drop-shadow(0 0 18px rgba(5,150,105,.9))}}
+/* ---- floating server icons in hero ---- */
+.hero-icons{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hero-icons span{position:absolute;font-size:22px;opacity:.12;animation:floatIcon 15s linear infinite}
+.hero-icons span:nth-child(1){left:5%;animation-delay:0s;animation-duration:18s}
+.hero-icons span:nth-child(2){left:20%;animation-delay:-3s;animation-duration:14s}
+.hero-icons span:nth-child(3){left:40%;animation-delay:-6s;animation-duration:20s}
+.hero-icons span:nth-child(4){left:60%;animation-delay:-9s;animation-duration:16s}
+.hero-icons span:nth-child(5){left:80%;animation-delay:-12s;animation-duration:12s}
+.hero-icons span:nth-child(6){left:90%;animation-delay:-5s;animation-duration:22s}
+@keyframes floatIcon{from{transform:translateY(110vh) rotate(0deg);opacity:.12}to{transform:translateY(-10vh) rotate(360deg);opacity:.04}}
+/* ---- typing animation for hero title ---- */
+.type-cursor::after{content:"|";animation:blink 1s step-end infinite;color:var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+/* ---- stat counter animation ---- */
+.stat-num{display:inline-block;animation:countUp .6s var(--ease) backwards}
+@keyframes countUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+/* ---- neon border pulse for selected plan ---- */
+.plan.sel::before{content:"";position:absolute;inset:-1px;border-radius:24px;padding:1px;background:linear-gradient(120deg,var(--cyan),var(--indigo),var(--violet),var(--cyan));background-size:300% 300%;animation:neonBorder 3s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+@keyframes neonBorder{to{background-position:300% 50%}}
+/* ---- grid pattern overlay ---- */
+.land::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(99,102,241,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+/* ---- features grid icons enhanced ---- */
+.feat{position:relative;overflow:hidden}
+.feat::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(99,102,241,.08),transparent 70%);opacity:0;transition:opacity .4s}
+.feat:hover::before{opacity:1}
+/* ---- plan card shimmer on hover ---- */
+.plan::before{content:"";position:absolute;inset:0;border-radius:24px;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.04) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
+.plan:hover::before{transform:translateX(120%)}
+/* ---- admin panel enhancements ---- */
+.admin-stat-card{padding:20px;border-radius:16px;background:linear-gradient(135deg,rgba(22,30,58,.9),rgba(10,14,30,.9));border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .3s var(--ease),border-color .3s}
+.admin-stat-card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.4)}
+.admin-stat-card::after{content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.2),transparent 70%)}
+.admin-stat-card .icon{font-size:28px;margin-bottom:12px;background:linear-gradient(120deg,var(--cyan),var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.admin-stat-card .val{font-size:32px;font-weight:800;line-height:1}
+.admin-stat-card .lbl{color:var(--muted);font-size:13px;margin-top:4px}
+.admin-tabs{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+.admin-tabs a{padding:10px 18px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;transition:background .3s,color .3s}
+.admin-tabs a.on{background:linear-gradient(120deg,rgba(99,102,241,.3),rgba(34,211,238,.15));color:#fff;border:1px solid rgba(34,211,238,.2)}
+.admin-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.admin-quick-btn{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:center;transition:all .3s var(--ease);font-size:13px;font-weight:600;color:var(--muted)}
+.admin-quick-btn:hover{border-color:rgba(34,211,238,.5);color:var(--txt);transform:translateY(-3px);box-shadow:0 10px 30px -10px rgba(34,211,238,.3)}
+.admin-quick-btn i{display:block;font-size:22px;margin-bottom:8px;background:linear-gradient(120deg,var(--cyan),var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div id="app"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+/* Particle canvas background */
+(function(){
+  const c = document.getElementById('particles-canvas');
+  if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = c.getContext('2d');
+  let w, h, pts = [];
+  function resize(){ w = c.width = innerWidth; h = c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const NUM = Math.min(60, Math.floor(innerWidth / 20));
+  for (let i = 0; i < NUM; i++) pts.push({
+    x: Math.random()*1920, y: Math.random()*1080,
+    vx: (Math.random()-.5)*.4, vy: (Math.random()-.5)*.4,
+    r: Math.random()*2+1,
+    hue: [260,195,280][Math.floor(Math.random()*3)]
+  });
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue},85%,65%,.7)`;
+      ctx.fill();
+    });
+    pts.forEach((a,i) => pts.slice(i+1).forEach(b => {
+      const dx=a.x-b.x, dy=a.y-b.y, d=Math.sqrt(dx*dx+dy*dy);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle = `hsla(195,85%,65%,${(1-d/120)*.15})`;
+        ctx.lineWidth = .5; ctx.stroke();
+      }
+    }));
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), dot = document.createElement('span');
+  dot.className = 'ripple';
+  dot.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(dot);
+  setTimeout(() => dot.remove(), 650);
+});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = b => { if (!b) return '0 B'; if (b < 1024) return b + ' B'; const u = ['KB', 'MB', 'GB']; let i = -1; do { b /= 1024; i++; } while (b >= 1024 && i < 2); return b.toFixed(1) + ' ' + u[i]; };
+const pct = (a, b) => Math.min(100, b ? a / b * 100 : 0);
+const b64Of = dataUrl => dataUrl.slice(dataUrl.indexOf(',') + 1);
+const fmtDate = t => new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const GB = 1024 * 1024 * 1024;
+const TYPE = { website: ['fa-globe', 'Website'], bot: ['fa-robot', 'Bot'], photo: ['fa-images', 'Photos'] };
+const LANG = { py: ['Python', 'fab fa-python'], js: ['JavaScript', 'fab fa-js'], php: ['PHP', 'fab fa-php'], java: ['Java', 'fab fa-java'] };
+const FREE_DEFAULT = { days: 10, gb: 3, ram: 512, cpu: 50 };
+const DEPS_LANG = new Set(['py', 'js']); // languages that have a Packages tab (pip / npm)
+const TEXT_EXT = /\.(txt|md|json|js|ts|py|php|java|html?|css|svg|xml|yml|yaml|env|cfg|ini|csv|sh|go|rb|lock)$/i;
+const KEY_SCOPE_LABEL = { create: 'Create servers', manage: 'Manage its servers' };
+const AUDIT_LABEL = { 'login-as': 'Log in as admin', edit: 'Edit limits', delete: 'Delete account' };
+
+let token = localStorage.getItem('ico_token') || '';
+let role = localStorage.getItem('ico_role') || '';
+let cfg = { platformName: "IᑕO ᘜOO ᕼOՏT", broadcast: null, free: FREE_DEFAULT };
+let timer = null;
+
+/* ================= Feedback ================= */
+let lastToast = { msg: '', at: 0 };
+const toast = (msg, type = '') => {
+  const t0 = Date.now();
+  if (msg === lastToast.msg && t0 - lastToast.at < 1500) return; // the same message is not shown twice in a row
+  lastToast = { msg, at: t0 };
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3500);
+};
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+    else { // plain http (for example http://IP:3000) has no Clipboard API
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) throw new Error('copy');
+    }
+    toast('Copied', 'info');
+  } catch { toast('Could not copy, copy it manually', 'err'); }
+}
+
+/* ================= API & session ================= */
+async function api(method, path, body) {
+  const r = await fetch('/api' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { expireSession(); throw new Error('Session expired, please log in again'); }
+  if (!r.ok) throw new Error(data.error || 'Server error');
+  return data;
+}
+
+const readAsDataURL = f => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result);
+  r.onerror = () => rej(new Error('Could not read the file'));
+  r.readAsDataURL(f);
+});
+
+function poll(fn, ms) { clearInterval(timer); timer = setInterval(fn, ms); }
+
+function clearSession() {
+  token = ''; role = '';
+  localStorage.removeItem('ico_token'); localStorage.removeItem('ico_role'); localStorage.removeItem('ico_admin_token');
+  clearInterval(timer);
+}
+function expireSession() { clearSession(); go('#/'); toast('Session expired, please log in again', 'err'); }
+function logout() {
+  const t = token;
+  clearSession();
+  // Revoke the session on the server too, not just in this browser
+  if (t) fetch('/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }).catch(() => {});
+  toast('Logged out', 'info');
+  go('#/');
+}
+// Admin "login as user": the admin token is kept aside and restored by the banner
+function backToAdmin() {
+  const adminTok = localStorage.getItem('ico_admin_token');
+  if (!adminTok) return go('#/');
+  const old = token;
+  token = adminTok; role = 'admin';
+  localStorage.setItem('ico_token', token); localStorage.setItem('ico_role', 'admin');
+  localStorage.removeItem('ico_admin_token');
+  if (old) fetch('/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + old } }).catch(() => {});
+  go('#/admin/accounts');
+}
+
+function mount(inner) {
+  document.title = cfg.platformName;
+  const impersonating = !!localStorage.getItem('ico_admin_token');
+  $('#app').innerHTML = `<div class="wrap">
+    <header class="card top">
+      <a class="brand" href="#/"><i class="fas fa-rocket"></i> ${esc(cfg.platformName)}</a>
+      <div class="row">${role === 'admin' ? '<span class="badge warn"><i class="fas fa-shield-alt"></i> Admin</span>' : ''}
+        <button class="ghost sm" id="out"><i class="fas fa-sign-out-alt"></i> Log out</button></div>
+    </header>${impersonating ? `<div class="card" style="border-color:rgba(245,158,11,.5)"><div class="row between"><span><i class="fas fa-user-secret"></i> You are inside this account as admin</span><button class="sm" id="backAdmin"><i class="fas fa-arrow-right"></i> Back to admin</button></div></div>` : ''}${cfg.broadcast ? `<div class="card" style="border-color:rgba(245,158,11,.4)">📢 ${esc(cfg.broadcast.text)}</div>` : ''}${inner}</div>`;
+  $('#out').onclick = logout;
+  if ($('#backAdmin')) $('#backAdmin').onclick = backToAdmin;
+}
+
+/* ================= Router ================= */
+// Changes the hash; if it is already there, renders directly (no hashchange fires)
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
+
+function route() {
+  clearInterval(timer);
+  const parts = location.hash.split('?')[0].replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (!token) {
+    if (parts[0] === 'login') return guard(() => loginPage('login'));
+    if (parts[0] === 'signup') return guard(() => loginPage('register'));
+    return guard(landingPage);
+  }
+  if (role === 'admin') return guard(() => adminPage(parts[0] === 'admin' ? parts[1] || 'overview' : 'overview'));
+  if (parts[0] === 'srv' && parts[1]) return guard(() => serverPage(parts[1], parts[2] || 'log'));
+  return guard(dashPage);
+}
+window.addEventListener('hashchange', route);
+
+// A failed page shows the error with a retry button instead of a blank screen
+function guard(fn) {
+  return Promise.resolve().then(fn).catch(e => {
+    if (!token) return;
+    mount(`<section class="card"><h2><i class="fas fa-triangle-exclamation"></i> Could not load the page</h2>
+      <p class="muted">${esc(e.message)}</p><div class="row mt"><button id="rt"><i class="fas fa-rotate"></i> Retry</button></div></section>`);
+    $('#rt').onclick = route;
+  });
+}
+
+/* ================= Landing page (before log in) ================= */
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+let pickedPlan = '';
+const planById = id => (cfg.plans || []).find(p => p.id === id);
+const telegramUser = () => String(cfg.contact?.telegram || 'X_3GB_O').replace(/[^A-Za-z0-9_]/g, '');
+
+function paintPlans() {
+  document.querySelectorAll('.plan').forEach(c => {
+    const on = c.dataset.id === pickedPlan;
+    c.classList.toggle('sel', on);
+    c.setAttribute('aria-pressed', on);
+  });
+  const p = planById(pickedPlan), el = $('#pick');
+  if (el) el.innerHTML = p
+    ? `<span>Selected: <b>${esc(p.name)}</b> (${esc(p.price)})</span><button type="button" class="btn-glow" data-continue><i class="fa-brands fa-telegram"></i> Continue on Telegram</button>`
+    : '<span>Pick a plan to continue</span>';
+}
+function selectPlan(id) { if (!planById(id)) return; pickedPlan = id; paintPlans(); }
+// Buying: copy a ready message, then open Telegram. Payment and account creation are handled by the owner on Telegram
+function buyPlan(id) {
+  const p = planById(id); if (!p) return;
+  selectPlan(id);
+  copyText(`Hello, I want to buy the ${p.name} plan (${p.price}) for ${cfg.platformName}. My username: `);
+  window.open(`https://t.me/${encodeURIComponent(telegramUser())}`, '_blank', 'noopener');
+}
+
+function landingPage() {
+  const c = cfg.contact || {}, plans = cfg.plans || [], year = new Date().getFullYear();
+  if (!planById(pickedPlan)) pickedPlan = (plans.find(p => p.popular) || plans[0] || {}).id || '';
+  const feats = [
+    ['fa-globe', 'Websites', 'Upload static sites and get a live link in seconds.'],
+    ['fa-robot', 'Bots that stay up', 'Python, JavaScript, PHP and Java, with packages installed for you, live logs and RAM and CPU limits.'],
+    ['fa-image', 'Photos and website links', 'Host images and give your website an exact link or your own domain.'],
+    ['fa-shield-halved', 'Protected by design', 'Encrypted at rest, hashed passwords and rate limits on every sign-in.'],
+  ];
+  const contacts = [
+    c.whatsapp && { href: `https://wa.me/${encodeURIComponent(c.whatsapp)}`, cls: 'c-wa', icon: 'fa-brands fa-whatsapp', label: 'WhatsApp' },
+    { href: `https://t.me/${encodeURIComponent(telegramUser())}`, cls: 'c-tg', icon: 'fa-brands fa-telegram', label: 'Telegram' },
+    c.email && { href: `mailto:${encodeURI(c.email)}`, cls: 'c-mail', icon: 'fa-solid fa-envelope', label: 'Email' },
+  ].filter(Boolean);
+  const cards = plans.map(p => `
+    <div class="reveal"><article class="plan ${p.popular ? 'hot' : ''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-pressed="false">
+      ${p.popular ? '<span class="badge-hot"><i class="fas fa-star"></i> Most popular</span>' : ''}
+      <h3>${esc(p.name)}</h3>
+      <div class="price">${esc(p.price)}</div>
+      <ul>${(p.features || []).map(f => `<li><i class="fas fa-check"></i>${esc(f)}</li>`).join('')}
+        <li><i class="fas fa-check"></i>${p.days} days</li>
+        <li><i class="fas fa-check"></i>${p.gb} GB storage • ${p.ram} MB RAM • ${p.cpu}% CPU</li></ul>
+      <button type="button" class="btn-glow sm" data-buy="${esc(p.id)}"><i class="fa-brands fa-telegram"></i> Get ${esc(p.name)}</button>
+    </article></div>`).join('');
+  $('#app').innerHTML = `<div class="land">
+    <header class="land-top">
+      <a class="brand" href="#/"><img src="/assets/icon-64.png" alt="" width="38" height="38">${esc(cfg.platformName)}</a>
+      <div class="row"><a class="btn-ghost" href="#/login">Log in</a><a class="btn-glow" href="#/signup">Sign up</a></div>
+    </header>
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1400&q=80&auto=format&fit=crop" alt="" loading="eager" onerror="this.parentElement.style.display='none'"></div>
+      <div class="hero-icons" aria-hidden="true"><span>⬡</span><span>🤖</span><span>🌐</span><span>⬢</span><span>📸</span><span>🛡</span></div>
+      <div class="hero-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span class="eyebrow reveal"><i class="fas fa-bolt"></i> Hosting that just works</span>
+      <h1 class="reveal">Run your <span class="grad">websites, bots and photos</span> in one place</h1>
+      <p class="reveal">Deploy static sites and Python, JavaScript, PHP or Java bots, with live logs, package installs and RAM limits. Encrypted at rest.</p>
+      <div class="hero-cta reveal"><a class="btn-glow big" href="#plans"><i class="fas fa-gem"></i> Choose a plan</a><a class="btn-ghost big" href="#/login"><i class="fas fa-right-to-bracket"></i> Log in</a></div>
+    </section>
+    <section class="feats">${feats.map(([i, h, t]) => `<div class="feat reveal"><i class="fas ${i}"></i><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</section>
+    <section id="plans" class="plans-wrap">
+      <h2 class="reveal">Plans</h2>
+      <p class="muted reveal">Pick a plan, then continue on Telegram to pay and get your account.</p>
+      <div class="plans">${cards}</div>
+      <div class="pick reveal" id="pick"></div>
+    </section>
+    <section class="contact reveal">
+      <h3>Contact us</h3>
+      <div class="contact-row">${contacts.map(b => `<a class="btn-glow ${b.cls}" href="${b.href}" target="_blank" rel="noopener"><i class="${b.icon}"></i> ${b.label}</a>`).join('')}</div>
+    </section>
+    <footer class="land-foot">© ${year} ${esc(cfg.platformName)}</footer>
+  </div>`;
+  const app = $('#app');
+  app.onclick = e => {
+    const buy = e.target.closest('[data-buy]');
+    if (buy) return buyPlan(buy.dataset.buy);
+    if (e.target.closest('[data-continue]')) return buyPlan(pickedPlan);
+    const card = e.target.closest('.plan');
+    if (card) selectPlan(card.dataset.id);
+  };
+  app.onkeydown = e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('plan')) { e.preventDefault(); selectPlan(e.target.dataset.id); }
+  };
+  paintPlans();
+  revealOnScroll();
+}
+
+function revealOnScroll() {
+  const items = document.querySelectorAll('.reveal:not(.in)');
+  if (reducedMotion || !('IntersectionObserver' in window)) return items.forEach(el => el.classList.add('in'));
+  const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.12 });
+  items.forEach(el => io.observe(el));
+}
+
+// Click effect: a ring and sparks burst from the pointer on every main button
+function burst(x, y, el) {
+  if (reducedMotion) return;
+  if (!x && el) { const r = el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+  const fx = document.createElement('div');
+  fx.className = 'fx'; fx.style.left = x + 'px'; fx.style.top = y + 'px';
+  let html = '<span class="ring"></span>';
+  for (let i = 0; i < 16; i++) html += `<i style="--a:${i * 22.5}deg;--d:${60 + Math.random() * 60}px;--h:${Math.random() * 360 | 0}"></i>`;
+  fx.innerHTML = html;
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 900);
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest?.('.btn-glow,.btn-ghost');
+  if (b) burst(e.clientX, e.clientY, b);
+});
+// Tilt on hover for plan cards
+document.addEventListener('pointermove', e => {
+  if (reducedMotion) return;
+  const c = e.target.closest?.('.plan'); if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 12 + 'deg');
+  c.style.setProperty('--rx', -((e.clientY - r.top) / r.height - 0.5) * 12 + 'deg');
+});
+document.addEventListener('pointerout', e => {
+  const c = e.target.closest?.('.plan');
+  if (c && !c.contains(e.relatedTarget)) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); }
+});
+
+/* ================= Auth ================= */
+function loginPage(mode = 'login') {
+  const reg = mode === 'register', F = cfg.free || FREE_DEFAULT;
+  $('#app').innerHTML = `<div class="auth"><a class="back" href="#/"><i class="fas fa-arrow-left"></i> Back to home</a><div class="card auth-card">
+    <img class="auth-photo" src="/assets/login.jpg" alt="" width="720" height="960" fetchpriority="high">
+    <h2 style="justify-content:center;font-size:22px">${esc(cfg.platformName)}</h2>
+    <p class="muted" style="text-align:center;margin:4px 0 16px">Hosting for websites, bots and photos</p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="${mode === 'login' ? 'on' : ''}" data-m="login">Log in</button>
+      <button type="button" class="${reg ? 'on' : ''}" data-m="register">Sign up</button>
+    </div>
+    <form id="authF" class="mt">
+      <label for="u">Username</label><input id="u" dir="ltr" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="20">
+      <label for="p" class="mt">Password</label><input id="p" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required>
+      ${reg ? `<div class="notice mt">Free account: ${F.days} days • ${F.gb} GB • ${F.ram} MB RAM • ${F.cpu}% CPU</div>` : ''}
+      <button type="submit" class="mt" style="width:100%">${reg ? 'Sign up' : 'Log in'}</button>
+    </form></div></div>`;
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => loginPage(b.dataset.m));
+  $('#authF').onsubmit = e => { e.preventDefault(); submitAuth(mode); };
+}
+
+async function submitAuth(mode) {
+  const btn = $('#authF button[type=submit]');
+  btn.disabled = true;
+  try {
+    let r;
+    if (mode === 'register') {
+      // Invite links look like #/signup?ref=<code>; the code gives the inviter points
+      const invite = new URLSearchParams(location.hash.split('?')[1] || '').get('ref') || '';
+      r = await api('POST', '/register', { username: $('#u').value.trim(), password: $('#p').value, invite });
+    }
+    else r = await api('POST', '/login', { username: $('#u').value.trim(), password: $('#p').value });
+    token = r.token;
+    role = r.admin ? 'admin' : 'user';
+    localStorage.setItem('ico_token', token);
+    localStorage.setItem('ico_role', role);
+    go('#/');
+  } catch (e) {
+    toast(e.message, 'err');
+    btn.disabled = false;
+  }
+}
+
+/* ================= User dashboard ================= */
+const iconClass = s => {
+  const ico = s.type === 'bot' ? (LANG[s.lang]?.[1] || 'fa-robot') : TYPE[s.type][0];
+  return ico.includes(' ') ? ico : 'fas ' + ico;
+};
+
+async function dashPage() {
+  const [me, list] = await Promise.all([api('GET', '/me'), api('GET', '/servers')]);
+  const left = Math.max(0, Math.ceil((me.expiresAt - Date.now()) / 864e5));
+  const botLink = `https://t.me/${cfg.bot || 'ico_gbot'}?start=ref_${me.inviteCode}`;
+  const siteLink = `${location.origin}/#/signup?ref=${me.inviteCode}`;
+  const quotaText = me.unlimited ? 'Unlimited account: every server is free.'
+    : `The first ${me.freeServers} servers are free, then each costs ${me.serverCost} points. You have ${me.points} points.`;
+  mount(`
+    <section class="card">
+      <h2><i class="fas fa-bolt"></i> Welcome ${esc(me.username)}</h2>
+      <div class="stats">
+        <div class="stat"><b>${left}</b><span>days left of ${me.days}</span></div>
+        <div class="stat"><b>${list.length}</b><span>Server</span></div>
+        <div class="stat"><b>${list.filter(s => s.status === 'running').length}</b><span>Running now</span></div>
+        <div class="stat"><b>${me.points}</b><span>Points</span></div>
+        <div class="stat"><b>${me.ram} MB</b><span>Allowed RAM</span></div>
+        <div class="stat"><b>${me.cpu}%</b><span>Allowed CPU</span></div>
+        <div class="stat"><b>${fmt(me.used)}</b><span>of ${fmt(me.spaceBytes)}</span></div>
+      </div>
+      <div class="bar"><i class="${pct(me.used, me.spaceBytes) > 85 ? 'warn' : ''}" style="width:${pct(me.used, me.spaceBytes)}%"></i></div>
+    </section>
+    <section class="card">
+      <div class="row between"><h2><i class="fas fa-server"></i> My servers</h2><button id="newSrv"><i class="fas fa-plus"></i> New server</button></div>
+      <p class="muted small">${esc(quotaText)}</p>
+      ${list.length ? `<div class="grid mt">${list.map(srvCard).join('')}</div>` : '<p class="muted">No servers yet. Create your first server.</p>'}
+    </section>
+    <section class="card"><h2><i class="fas fa-user-plus"></i> Invite friends and earn points</h2>
+      <p class="muted small">Each new person who joins through your link gives you ${me.invitePoints || 1} point. Your invited people so far: ${me.invited}.</p>
+      <label class="mt">Telegram bot link</label><div class="addr" dir="ltr">${esc(botLink)}</div>
+      <div class="row mt"><button class="ghost sm" data-cp="${esc(botLink)}"><i class="fas fa-copy"></i> Copy Telegram link</button></div>
+      <label class="mt">Website sign-up link</label><div class="addr" dir="ltr">${esc(siteLink)}</div>
+      <div class="row mt"><button class="ghost sm" data-cp="${esc(siteLink)}"><i class="fas fa-copy"></i> Copy website link</button></div>
+    </section>`);
+  $('#newSrv').onclick = newServerModal;
+  document.querySelectorAll('[data-open]').forEach(c => {
+    c.onclick = () => go(`#/srv/${c.dataset.open}/log`);
+    c.onkeydown = e => { if (e.key === 'Enter') go(`#/srv/${c.dataset.open}/log`); };
+  });
+  document.querySelectorAll('[data-cp]').forEach(c => { c.onclick = () => copyText(c.dataset.cp); });
+}
+
+function srvCard(s) {
+  const sub = s.type === 'photo' ? `${s.images.length} photos` : s.type === 'bot' ? (LANG[s.lang]?.[0] || '') : 'HTML site';
+  return `<article class="card srv" data-open="${esc(s.id)}" tabindex="0" role="link" style="margin:0">
+    <div class="row between"><div class="ico shape-${esc(s.type)}"><i class="${iconClass(s)}"></i></div>${badge(s)}</div>
+    <h3>${esc(s.name)}</h3><p class="muted small">${TYPE[s.type][1]} • ${sub} • ${fmt(s.size)}</p>
+    ${s.url ? `<div class="addr mt">${location.origin}${esc(s.url)}</div>` : ''}
+    ${s.domain ? `<div class="addr mt" dir="ltr">${esc(s.domain)} ${s.domainStatus === 'verified' ? '✅' : '⏳'}</div>` : ''}</article>`;
+}
+
+function badge(s) {
+  if (s.status === 'installing') return '<span class="badge warn"><i class="fas fa-spinner fa-spin"></i> installing packages</span>';
+  const map = { running: ['ok', 'Running'], stopped: ['off', 'Stopped'], banned: ['off', 'Banned'], expired: ['off', 'Expired'], deleted: ['off', 'Deleted'] };
+  const [c, t] = map[s.state] || ['off', s.state];
+  return `<span class="badge ${c}">${c === 'ok' ? '<i class="fas fa-circle" style="font-size:7px"></i>' : ''}${t}</span>`;
+}
+
+function newServerModal() {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-bg';
+  wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="nTitle">
+    <div class="row between"><h2 id="nTitle"><i class="fas fa-plus-circle"></i> New server</h2><button class="ghost sm" id="mx" aria-label="Close"><i class="fas fa-times"></i></button></div>
+    <label for="nName">Server name</label><input id="nName" class="mt" dir="ltr" maxlength="40">
+    <label class="mt" for="nType">Type</label>
+    <select id="nType">${Object.entries(TYPE).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join('')}</select>
+    <div id="nLangBox"></div>
+    <div id="nLinkBox"></div>
+    <label class="mt" id="nFileLabel"></label>
+    <label class="drop" id="nDrop"><i class="fas fa-cloud-upload-alt"></i> <span id="nFileTxt">Choose files</span><input type="file" id="nFiles" hidden multiple></label>
+    <div class="row mt" style="justify-content:flex-end"><button id="nGo"><i class="fas fa-rocket"></i> Create and start</button></div>
+    <p class="muted small mt" id="nProg"></p></div>`;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  $('#mx', wrap).onclick = close;
+  wrap.onclick = e => { if (e.target === wrap) close(); };
+
+  const sync = () => {
+    const t = $('#nType', wrap).value;
+    $('#nLangBox', wrap).innerHTML = t === 'bot' ? `<label class="mt" for="nLang">Bot language</label><select id="nLang">${Object.entries(LANG).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select>` : '';
+    $('#nLinkBox', wrap).innerHTML = t === 'website' ? `<label class="mt" for="nLink">Website link</label><input id="nLink" dir="ltr" maxlength="60" placeholder="mysite  or  mysite.com"><p class="muted small">Your link is saved exactly as you type it. A domain needs a TXT record to be verified (shown after you create the site).</p>` : '';
+    $('#nFileLabel', wrap).textContent = t === 'website' ? 'Website files: HTML, CSS and images, or a zip of a full site' : t === 'bot' ? 'Bot files (any language) or a zip' : 'Photos';
+    const files = $('#nFiles', wrap);
+    files.accept = t === 'photo' ? 'image/*' : '';
+    files.multiple = true;
+    files.value = '';
+    $('#nFileTxt', wrap).textContent = 'Choose files';
+  };
+  $('#nType', wrap).onchange = sync;
+  sync();
+  $('#nFiles', wrap).onchange = e => { $('#nFileTxt', wrap).textContent = `${e.target.files.length} file(s) selected`; };
+
+  $('#nGo', wrap).onclick = async () => {
+    const name = $('#nName', wrap).value.trim();
+    const type = $('#nType', wrap).value;
+    const lang = $('#nLang', wrap)?.value || null;
+    const files = [...$('#nFiles', wrap).files];
+    if (!name) return toast('Enter a server name', 'err');
+    if (type === 'bot' && !files.length) return toast('Upload the bot files first', 'err');
+    if (type === 'photo' && !files.length) return toast('Choose photos first', 'err');
+    const btn = $('#nGo', wrap);
+    btn.disabled = true;
+    try {
+      const link = type === 'website' ? ($('#nLink', wrap)?.value || '').trim() : '';
+      const s = await api('POST', '/servers', { name, type, lang, siteName: name, link });
+      // One HTML file on a new website becomes its homepage
+      const single = type === 'website' && files.length === 1 && !/\.zip$/i.test(files[0].name) && /\.html?$/i.test(files[0].name);
+      for (let i = 0; i < files.length; i++) {
+        $('#nProg', wrap).textContent = `Uploading ${i + 1} / ${files.length}...`;
+        await uploadFile(s.id, type, files[i], single ? 'index.html' : undefined);
+      }
+      if (type === 'bot') {
+        $('#nProg', wrap).textContent = 'Starting the bot...';
+        await api('POST', `/servers/${s.id}/power`, { on: true }).catch(e => toast(e.message, 'err'));
+      }
+      close();
+      toast('Server created');
+      go(`#/srv/${s.id}/log`);
+    } catch (e) { toast(e.message, 'err'); btn.disabled = false; }
+  };
+}
+
+/* Uploads one file to a server. Text goes as text; binary files (images, fonts) go as base64 */
+async function uploadFile(id, type, f, as) {
+  if (type === 'photo') return api('POST', `/servers/${id}/images`, { name: f.name, data: await readAsDataURL(f) });
+  if (/\.zip$/i.test(f.name)) return api('POST', `/servers/${id}/zip`, { data: b64Of(await readAsDataURL(f)) });
+  const path = as || f.name;
+  if (TEXT_EXT.test(f.name)) return api('POST', `/servers/${id}/file`, { path, text: await f.text() });
+  return api('POST', `/servers/${id}/file`, { path, base64: b64Of(await readAsDataURL(f)) });
+}
+
+/* ================= Server panel ================= */
+async function serverPage(id, tab) {
+  clearInterval(timer);
+  let s;
+  try { s = await api('GET', `/servers/${id}`); }
+  catch (e) { mount(`<section class="card"><p>${esc(e.message)}</p><a class="btn ghost" href="#/">Back</a></section>`); return; }
+  const tabs = [['log', 'fa-terminal', 'LOG'], ['file', 'fa-folder-open', 'File']];
+  if (s.type === 'bot' && DEPS_LANG.has(s.lang)) tabs.push(['packages', 'fa-box-open', 'Packages']);
+  tabs.push(['settings', 'fa-sliders-h', 'Settings'], ['resources', 'fa-microchip', 'Resources']);
+  // While a bot is running or installing its libraries, the same button stops it (and cancels the install)
+  const isRun = s.status === 'running' || s.status === 'installing';
+  mount(`
+    <section class="card row between">
+      <div class="row"><div class="ico">${s.image ? `<img src="${esc(s.image)}" alt="">` : `<i class="${iconClass(s)}"></i>`}</div>
+        <div><h2 style="margin:0">${esc(s.name)}</h2><div class="muted small">${TYPE[s.type][1]}${s.type === 'bot' ? ' • ' + (LANG[s.lang]?.[0] || '') : ''}${s.via === 'api' ? ' • via API' : ''}</div></div></div>
+      <div class="row">${badge(s)}${s.type === 'bot' ? `<button id="pw" class="${isRun ? 'red' : 'green'}"><i class="fas ${isRun ? 'fa-stop' : 'fa-play'}"></i> ${isRun ? 'Stop' : 'Start'}</button>` : ''}</div>
+    </section>
+    <div class="layout"><nav class="card side" style="padding:8px">
+      ${tabs.map(([k, i, n]) => `<a href="#/srv/${id}/${k}" class="${tab === k ? 'on' : ''}"><i class="fas ${i}"></i> ${n}</a>`).join('')}
+    </nav><section class="card" id="panel" style="min-height:420px"></section></div>`);
+
+  if ($('#pw')) $('#pw').onclick = async () => {
+    try { await api('POST', `/servers/${id}/power`, { on: !isRun }); serverPage(id, tab); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  const panel = $('#panel');
+  const view = { log: tabLog, file: tabFile, packages: tabPackages, settings: tabSettings, resources: tabRes }[tab];
+  // A tab that fails shows its error in the panel instead of leaving it blank
+  if (view) Promise.resolve().then(() => view(id, s, panel)).catch(e => { panel.innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
+}
+
+function logHTML(logs) {
+  return (logs || []).map(l => `<div><span class="t">[${new Date(l.t).toLocaleTimeString('en-GB')}]</span> <span class="${l.type}">${esc(l.msg)}</span></div>`).join('') || '<div class="muted">No logs yet</div>';
+}
+
+// Console view state: which lines are shown, and where "clear" was pressed (the server keeps its own log)
+let logFilter = 'all', logHiddenUntil = 0;
+const visibleLogs = logs => logs.filter(l => l.t > logHiddenUntil && (logFilter === 'all' || l.type === 'err' || l.type === 'warn'));
+
+function tabLog(id, s, el) {
+  let logs = s.logs || [];
+  const startStatus = s.status;
+  logHiddenUntil = 0;
+  el.innerHTML = `<div class="row between">
+      <h2><i class="fas fa-terminal"></i> LOG</h2>
+      <div class="row">
+        <button type="button" class="ghost sm fbtn" data-f="all">All</button>
+        <button type="button" class="ghost sm fbtn" data-f="err">Errors & warnings</button>
+        <button type="button" class="ghost sm" id="logCopy" aria-label="Copy log"><i class="fas fa-copy"></i></button>
+        <button type="button" class="ghost sm" id="logClear" aria-label="Clear view"><i class="fas fa-eraser"></i></button>
+      </div></div>
+    <div class="term" id="term" role="log"></div>
+    <p class="muted small mt">Refreshes every 2 seconds. Errors are red and warnings are orange; <span dir="ltr">[install]</span> marks package install messages.</p>`;
+  const term = $('#term', el);
+  const paint = () => {
+    const atBottom = term.scrollTop + term.clientHeight >= term.scrollHeight - 20;
+    term.innerHTML = logHTML(visibleLogs(logs));
+    el.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.f === logFilter));
+    if (atBottom) term.scrollTop = term.scrollHeight;
+  };
+  el.onclick = e => {
+    const f = e.target.closest('.fbtn');
+    if (f) { logFilter = f.dataset.f; return paint(); }
+    if (e.target.closest('#logClear')) { logHiddenUntil = logs.at(-1)?.t || Date.now(); return paint(); }
+    if (e.target.closest('#logCopy')) {
+      copyText(visibleLogs(logs).map(l => `[${new Date(l.t).toLocaleString('en-GB')}] ${l.msg}`).join('\n'));
+    }
+  };
+  paint();
+  poll(async () => {
+    if (!term.isConnected) return clearInterval(timer);
+    const x = await api('GET', `/servers/${id}`).catch(() => null);
+    if (!x || !term.isConnected) return;
+    // The status changed (install finished, bot crashed or stopped): re-render so the buttons match
+    if (x.status !== startStatus) return serverPage(id, 'log');
+    logs = x.logs || [];
+    paint();
+  }, 2000);
+}
+
+async function tabPackages(id, s, el) {
+  if (s.type !== 'bot' || !DEPS_LANG.has(s.lang)) { el.innerHTML = '<p class="muted">This section is available for Python and JavaScript bots only.</p>'; return; }
+  const { packages, status, depsFile } = await api('GET', `/servers/${id}/packages`);
+  const installing = status === 'installing';
+  const busy = installing || status === 'running';
+  const isPy = s.lang === 'py';
+  el.innerHTML = `<h2><i class="fas fa-box-open"></i> Packages</h2>
+    <p class="muted small">Packages are installed inside this server's folder only and do not affect other servers.</p>
+    ${installing ? '<div class="notice"><i class="fas fa-spinner fa-spin"></i> Installing... follow the messages in the LOG tab</div>' : ''}
+    ${status === 'running' ? '<div class="notice"><i class="fas fa-circle-info"></i> Stop the bot first to install new packages</div>' : ''}
+    <form id="pkF" class="row mt" style="align-items:flex-end">
+      <label for="pkIn" class="grow" style="min-width:200px;margin:0">Package names (separated by spaces)
+        <input id="pkIn" dir="ltr" class="mt" placeholder="${isPy ? 'requests pillow==10.0.0' : 'discord.js axios'}" ${busy ? 'disabled' : ''}></label>
+      <button type="submit" ${busy ? 'disabled' : ''}><i class="fas fa-download"></i> Install</button>
+    </form>
+    <div class="row mt">
+      ${depsFile
+        ? `<button class="ghost" id="pkDeps" ${busy ? 'disabled' : ''}><i class="fas fa-file-import"></i> Install everything in <span dir="ltr">${esc(depsFile)}</span></button>`
+        : `<span class="muted small">There is no ${isPy ? 'requirements.txt' : 'package.json'} in the server. Add it from the File tab to install it automatically on start.</span>`}
+    </div>
+    <h3>Installed packages (${packages.length})</h3>
+    <div class="tw">${packages.map(p => `<div class="item"><b dir="ltr" class="grow" style="overflow-wrap:anywhere">${esc(p.name)}</b><span class="muted small" dir="ltr">${esc(p.version || '-')}</span></div>`).join('') || '<p class="muted small">No packages installed yet</p>'}</div>`;
+
+  const startInstall = async body => {
+    try { await api('POST', `/servers/${id}/install`, body); toast('Install started'); serverPage(id, 'log'); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  $('#pkF', el).onsubmit = e => {
+    e.preventDefault();
+    const list = $('#pkIn', el).value.trim().split(/\s+/).filter(Boolean);
+    if (!list.length) return toast('Enter at least one package name', 'err');
+    startInstall({ packages: list });
+  };
+  $('#pkDeps', el)?.addEventListener('click', () => startInstall({}));
+}
+
+async function tabFile(id, s, el) {
+  if (s.type === 'photo') return photoFiles(id, s, el);
+  const { files } = await api('GET', `/servers/${id}/files`);
+  el.innerHTML = `<h2><i class="fas fa-folder-open"></i> File</h2>
+    ${s.type === 'bot' ? `<div class="notice">Runs on the server: ${esc(LANG[s.lang]?.[0] || '')} — main file: <b dir="ltr">${esc(s.entry || 'not set')}</b></div>` : ''}
+    <label class="drop"><i class="fas fa-cloud-upload-alt"></i> Upload files or a zip (same-named files are replaced)<input type="file" id="up" multiple hidden></label>
+    <div class="mt">${files.map(f => `<div class="item">
+        <i class="fas ${TEXT_EXT.test(f.path) ? 'fa-file-code' : 'fa-file'}" style="color:var(--cyan)"></i>
+        <div class="grow"><b dir="ltr" style="overflow-wrap:anywhere">${esc(f.path)}</b> ${s.entry === f.path ? '<span class="badge ok">Main</span>' : ''}<div class="muted small">${fmt(f.size)}</div></div>
+        ${TEXT_EXT.test(f.path) ? `<button class="ghost sm" data-edit="${esc(f.path)}" aria-label="Edit"><i class="fas fa-pen"></i></button>` : ''}
+        ${s.type === 'bot' && s.entry !== f.path ? `<button class="ghost sm" data-main="${esc(f.path)}" aria-label="Set as main"><i class="fas fa-star"></i></button>` : ''}
+        <button class="red sm" data-del="${esc(f.path)}" aria-label="Delete"><i class="fas fa-trash"></i></button></div>`).join('') || '<p class="muted">No files</p>'}</div>`;
+
+  $('#up', el).onchange = async e => {
+    try {
+      for (const f of e.target.files) await uploadFile(id, s.type, f);
+      toast('Uploaded');
+      serverPage(id, 'file');
+    } catch (err) { toast(err.message, 'err'); }
+  };
+  el.onclick = async e => {
+    const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]'), mn = e.target.closest('[data-main]');
+    try {
+      if (ed) return await editor(id, ed.dataset.edit);
+      if (mn) { await api('PATCH', `/servers/${id}`, { entry: mn.dataset.main }); toast('Main file set'); serverPage(id, 'file'); }
+      if (dl && confirm(`Delete ${dl.dataset.del}?`)) { await api('DELETE', `/servers/${id}/file?path=${encodeURIComponent(dl.dataset.del)}`); serverPage(id, 'file'); }
+    } catch (err) { toast(err.message, 'err'); }
+  };
+}
+
+async function editor(id, p) {
+  const f = await api('GET', `/servers/${id}/file?path=${encodeURIComponent(p)}`);
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-bg';
+  wrap.innerHTML = `<div class="modal" style="width:min(820px,100%)" role="dialog" aria-modal="true">
+    <div class="row between"><h2 dir="ltr" style="overflow-wrap:anywhere"><i class="fas fa-pen"></i> ${esc(p)}</h2><button class="ghost sm" id="ex">Close</button></div>
+    <textarea id="etxt" class="mt" spellcheck="false">${esc(f.text)}</textarea>
+    <div class="row mt" style="justify-content:flex-end"><button id="esave"><i class="fas fa-save"></i> Save</button></div></div>`;
+  document.body.appendChild(wrap);
+  $('#ex', wrap).onclick = () => wrap.remove();
+  $('#esave', wrap).onclick = async () => {
+    try { await api('POST', `/servers/${id}/file`, { path: p, text: $('#etxt', wrap).value }); toast('Saved'); wrap.remove(); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+async function photoFiles(id, s, el) {
+  el.innerHTML = `<h2><i class="fas fa-images"></i> File</h2>
+    <label class="drop"><i class="fas fa-images"></i> Upload photos (2 MB limit per photo)<input type="file" id="pUp" accept="image/*" multiple hidden></label>
+    <div class="row mt"><input id="pAlias" placeholder="Custom link for one photo (optional)" dir="ltr" style="flex:1 1 200px"><button id="pBtn">Upload</button></div>
+    <div class="gallery mt">${s.images.map(i => `<div class="card">
+      <img src="${esc(i.url)}" alt="" loading="lazy">
+      <div class="addr mt" style="font-size:11px">${location.origin}${esc(i.url)}</div>
+      <div class="row between mt"><span class="muted small"><i class="fas fa-eye"></i> ${i.views}</span>
+      <div class="row"><button class="ghost sm" data-cp="${esc(location.origin + i.url)}" aria-label="Copy link"><i class="fas fa-copy"></i></button>
+      <button class="red sm" data-di="${esc(i.alias)}" aria-label="Delete"><i class="fas fa-trash"></i></button></div></div></div>`).join('') || '<p class="muted">No photos</p>'}</div>`;
+  let picked = [];
+  $('#pUp', el).onchange = e => { picked = [...e.target.files]; toast(`${picked.length} photo(s) selected`, 'info'); };
+  $('#pBtn', el).onclick = async () => {
+    if (!picked.length) return toast('Choose photos', 'err');
+    const alias = $('#pAlias', el).value.trim();
+    try {
+      for (const f of picked) await api('POST', `/servers/${id}/images`, { name: f.name, data: await readAsDataURL(f), alias: picked.length === 1 ? alias : '' });
+      toast('Uploaded');
+      serverPage(id, 'file');
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  el.onclick = async e => {
+    const cp = e.target.closest('[data-cp]'), di = e.target.closest('[data-di]');
+    try {
+      if (cp) return copyText(cp.dataset.cp);
+      if (di && confirm('Delete this photo?')) { await api('DELETE', `/servers/${id}/images/${di.dataset.di}`); serverPage(id, 'file'); }
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+function tabSettings(id, s, el) {
+  const isPhp = s.type === 'bot' && s.lang === 'php';
+  el.innerHTML = `<h2><i class="fas fa-sliders-h"></i> Settings</h2>
+    <div class="form">
+      <div><label for="sName">Server name</label><input id="sName" value="${esc(s.name)}"></div>
+      ${s.type === 'website' ? `<div><label for="sSite">Site name</label><input id="sSite" value="${esc(s.siteName)}"></div>` : ''}
+      ${s.type === 'bot' ? `<div class="full"><label>Main file</label><input value="${esc(s.entry)}" disabled></div>` : ''}
+      <div class="full"><label for="sImg">Server image (optional, up to 200 KB)</label><input type="file" id="sImg" accept="image/*"></div>
+    </div>
+    <div class="row mt"><button id="sSave"><i class="fas fa-save"></i> Save</button><button class="ghost" id="sRmImg">Remove image</button></div>
+    ${s.url ? `<h3>Public link</h3><div class="addr" dir="ltr">${location.origin}${esc(s.url)}</div>` : ''}
+    ${s.type === 'website' ? `<h3>Site link and domain</h3>
+      <div class="form"><div class="full"><label for="sLink">Link (exact slug like mysite, or your domain like mysite.com)</label><input id="sLink" dir="ltr" maxlength="60" value="${esc(s.slug || s.domain || '')}" placeholder="mysite  or  mysite.com"></div></div>
+      ${s.domain ? `<div class="notice" dir="ltr"><b>${esc(s.domain)}</b> — ${s.domainStatus === 'verified' ? '<span class="badge ok">verified</span>' : `<span class="badge warn">pending</span><br>Add a TXT record named <b>_ico-verify.${esc(s.domain)}</b> with the value <b>ico-verify=${esc(s.domainToken)}</b>, wait a few minutes, then press Verify.`}</div>` : ''}
+      ${s.domain && s.domainStatus !== 'verified' ? '<button class="ghost" id="sVerify"><i class="fas fa-check"></i> Verify domain</button>' : ''}` : ''}
+    ${isPhp ? `<h3>Webhook (PHP)</h3><p class="muted small">Any request sent to this link reaches your PHP bot (.php files only).</p>
+      <div class="row"><button class="ghost" id="hkTest"><i class="fas fa-paper-plane"></i> Test webhook</button><span class="muted small">Requests: ${s.hits}</span></div>` : ''}
+    <div class="card mt" style="border-color:rgba(244,63,94,.4)"><div class="row between">
+      <div><b>Delete server</b><p class="muted small">Permanently deletes the files and settings.</p></div>
+      <button class="red" id="sDel"><i class="fas fa-trash"></i> Delete</button></div></div>`;
+  let img;
+  $('#sImg', el).onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (f.size > 200 * 1024) { e.target.value = ''; return toast('Image is larger than 200 KB', 'err'); }
+    img = await readAsDataURL(f);
+  };
+  $('#sRmImg', el).onclick = () => { img = ''; toast('The image will be removed when you save', 'info'); };
+  $('#sSave', el).onclick = async () => {
+    try {
+      const body = { name: $('#sName', el).value.trim() };
+      if (s.type === 'website') {
+        body.siteName = $('#sSite', el).value.trim();
+        const link = $('#sLink', el).value.trim();
+        if (link !== (s.slug || s.domain || '')) body.link = link;
+      }
+      if (img !== undefined) body.image = img;
+      await api('PATCH', `/servers/${id}`, body);
+      toast('Saved');
+      serverPage(id, 'settings');
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  $('#sVerify', el)?.addEventListener('click', async () => {
+    try { await api('POST', `/servers/${id}/domain/verify`); toast('Domain verified', 'info'); serverPage(id, 'settings'); }
+    catch (e) { toast(e.message, 'err'); }
+  });
+  $('#hkTest', el)?.addEventListener('click', async () => {
+    try { await fetch(s.url + '?test=1'); toast('Test request sent', 'info'); serverPage(id, 'settings'); }
+    catch { toast('Could not reach the webhook', 'err'); }
+  });
+  $('#sDel', el).onclick = async () => {
+    if (!confirm(`Permanently delete server "${s.name}"?`)) return;
+    try { await api('DELETE', `/servers/${id}`); toast('Deleted', 'info'); go('#/'); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+function tabRes(id, s, el) {
+  const draw = x => {
+    const L = x.limits || { ram: 512, cpu: 50, spaceBytes: 1 };
+    const st = x.stats || { ram: 0, cpu: 0 };
+    el.innerHTML = `<h2><i class="fas fa-microchip"></i> Resources</h2>
+      <p class="muted small">Real measurements from the system for bot processes. Limits are set by the admin.</p>
+      <div class="stats mt">
+        <div class="stat"><b>${st.cpu}%</b><span>CPU now (of ${L.cpu}%)</span><div class="bar"><i class="${pct(st.cpu, L.cpu) > 85 ? 'warn' : ''}" style="width:${pct(st.cpu, L.cpu)}%"></i></div></div>
+        <div class="stat"><b>${st.ram} MB</b><span>RAM now (of ${L.ram} MB)</span><div class="bar"><i class="${pct(st.ram, L.ram) > 85 ? 'warn' : ''}" style="width:${pct(st.ram, L.ram)}%"></i></div></div>
+        <div class="stat"><b>${fmt(x.size)}</b><span>Storage (of ${fmt(L.spaceBytes)})</span></div>
+        <div class="stat"><b>${x.views}</b><span>Visits</span></div>
+        <div class="stat"><b>${x.hits}</b><span>Webhook requests</span></div>
+      </div>`;
+  };
+  draw(s);
+  poll(async () => {
+    if (!el.isConnected) return clearInterval(timer);
+    const x = await api('GET', `/servers/${id}`).catch(() => null);
+    if (x && el.isConnected) draw(x);
+  }, 2000);
+}
+
+/* ================= Admin ================= */
+/* ================= Admin: VPS-style panel ================= */
+const ADMIN_TABS = [
+  ['overview', 'fa-gauge-high', 'Overview'], ['instances', 'fa-server', 'Instances'], ['accounts', 'fa-users', 'Accounts'],
+  ['points', 'fa-coins', 'Points, invites & VIP'], ['backup', 'fa-box-archive', 'Backups'], ['domains', 'fa-globe', 'Domains & links'], ['terminal', 'fa-terminal', 'Terminal'],
+  ['activity', 'fa-list-check', 'Activity log'], ['stats', 'fa-chart-pie', 'Visits'], ['api-keys', 'fa-key', 'API keys'],
+  ['telegram', 'fa-robot', 'Telegram bot'], ['settings', 'fa-cog', 'Settings'],
+];
+async function adminPage(tab) {
+  mount(`<div class="layout"><nav class="card side" style="padding:8px">
+    ${ADMIN_TABS.map(([k, i, n]) => `<a href="#/admin/${k}" class="${tab === k ? 'on' : ''}"><i class="fas ${i}"></i> ${n}</a>`).join('')}
+    </nav><section class="card" id="panel" style="min-height:420px"></section></div>`);
+  $('.side a.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const el = $('#panel');
+  try {
+    if (tab === 'overview') await adminOverview(el);
+    else if (tab === 'instances') await adminServers(el);
+    else if (tab === 'accounts') await adminAccounts(el);
+    else if (tab === 'points') await adminPoints(el);
+    else if (tab === 'backup') await adminBackup(el);
+    else if (tab === 'domains') await adminDomains(el);
+    else if (tab === 'terminal') adminTerminal(el);
+    else if (tab === 'activity') { el.innerHTML = `<h2><i class="fas fa-list-check"></i> Activity log</h2><div id="auditBox"><p class="muted small">Loading...</p></div>`; loadAudit(); }
+    else if (tab === 'api-keys') await adminApiKeys(el);
+    else if (tab === 'settings') adminSettings(el);
+    else if (tab === 'telegram') await adminTelegram(el);
+    else await adminStats(el);
+  } catch (e) { if (token) el.innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+
+// Live host gauges (like a VPS dashboard), refreshed every 3 seconds while this page is open
+async function adminOverview(el) {
+  const draw = async () => {
+    const [sys, st] = await Promise.all([api('GET', '/admin/system'), api('GET', '/admin/stats')]);
+    const cores = sys.cpu.cores || 1;
+    const cpuPct = Math.min(100, sys.cpu.load[0] / cores * 100);
+    const memUsed = sys.memory.total - sys.memory.free;
+    const diskUsed = sys.disk ? sys.disk.total - sys.disk.free : 0;
+    const days = Math.floor(sys.uptime / 86400), hours = Math.floor(sys.uptime % 86400 / 3600);
+    el.innerHTML = `<div class="row between" style="margin-bottom:16px">
+        <div><h2 style="margin:0"><i class="fas fa-gauge-high"></i> Admin Overview</h2>
+        <p class="muted small" dir="ltr" style="margin:4px 0 0">${esc(sys.hostname)} • ${esc(sys.platform)} • ${esc(sys.arch)} • Node ${esc(sys.node)}</p></div>
+        <span class="badge ok"><i class="fas fa-circle" style="font-size:7px"></i> Online</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:20px">
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-microchip"></i></div><div class="val">${cpuPct.toFixed(0)}%</div><div class="lbl">CPU (${sys.cpu.cores} cores)</div><div class="bar mt" style="margin-top:8px"><i style="width:${cpuPct}%;background:${cpuPct>85?'var(--red)':'linear-gradient(90deg,var(--cyan),var(--indigo))'}"></i></div></div>
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-memory"></i></div><div class="val">${fmt(memUsed)}</div><div class="lbl">RAM of ${fmt(sys.memory.total)}</div><div class="bar mt" style="margin-top:8px"><i style="width:${pct(memUsed, sys.memory.total)}%;background:${pct(memUsed,sys.memory.total)>85?'var(--red)':'linear-gradient(90deg,var(--violet),var(--indigo))'}"></i></div></div>
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-hard-drive"></i></div><div class="val">${sys.disk ? fmt(diskUsed) : '-'}</div><div class="lbl">Disk of ${sys.disk ? fmt(sys.disk.total) : '-'}</div><div class="bar mt" style="margin-top:8px"><i style="width:${sys.disk ? pct(diskUsed, sys.disk.total) : 0}%"></i></div></div>
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-clock"></i></div><div class="val">${days}d ${hours}h</div><div class="lbl">Host uptime</div></div>
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-server"></i></div><div class="val">${st.running}<span style="font-size:16px;color:var(--muted)"> / ${st.servers}</span></div><div class="lbl">Running servers</div></div>
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-robot"></i></div><div class="val">${st.processes}</div><div class="lbl">Bot processes</div></div>
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-users"></i></div><div class="val">${st.activeUsers}<span style="font-size:16px;color:var(--muted)"> / ${st.users}</span></div><div class="lbl">Active accounts</div></div>
+        <div class="admin-stat-card"><div class="icon"><i class="fas fa-key"></i></div><div class="val">${sys.sessions}</div><div class="lbl">Open sessions</div></div>
+      </div>
+      <h3 class="mt">Quick actions</h3>
+      <div class="admin-quick">
+        <a class="admin-quick-btn" href="#/admin/instances"><i class="fas fa-server"></i> Servers</a>
+        <a class="admin-quick-btn" href="#/admin/accounts"><i class="fas fa-users"></i> Accounts</a>
+        <a class="admin-quick-btn" href="#/admin/terminal"><i class="fas fa-terminal"></i> Terminal</a>
+        <a class="admin-quick-btn" href="#/admin/points"><i class="fas fa-coins"></i> Points</a>
+        <a class="admin-quick-btn" href="#/admin/backup"><i class="fas fa-box-archive"></i> Backups</a>
+        <a class="admin-quick-btn" href="#/admin/activity"><i class="fas fa-list-check"></i> Activity</a>
+        <a class="admin-quick-btn" href="#/admin/telegram"><i class="fa-brands fa-telegram"></i> Bot</a>
+        <a class="admin-quick-btn" href="#/admin/settings"><i class="fas fa-cog"></i> Settings</a>
+      </div>
+      <p class="muted small mt">Data folder: <span dir="ltr">${esc(sys.dataDir)}</span></p>`;
+  };
+  await draw();
+  poll(() => { if (document.body.contains(el)) draw().catch(() => {}); }, 3000);
+}
+
+async function adminPoints(el) {
+  const users = await api('GET', '/admin/users');
+  const top = [...users].sort((a, b) => (b.invited || 0) - (a.invited || 0) || (b.points || 0) - (a.points || 0));
+  const cfgNote = users[0] ? users[0].freeServers : 2;
+  el.innerHTML = `<h2><i class="fas fa-coins"></i> Points & invites</h2>
+    <div class="notice"><i class="fas fa-circle-info"></i> The first ${cfgNote} servers of each account are free. Each server after that costs ${users[0]?.serverCost ?? 5} points. Each new person who joins through an invite gives the inviter ${users[0]?.invitePoints ?? 1} point. Unlimited accounts never pay.</div>
+    <form id="gpF" class="form mt">
+      <div><label for="gpU">Username</label><input id="gpU" dir="ltr"></div>
+      <div><label for="gpN">Points (use a minus sign to take points)</label><input id="gpN" type="number" value="10"></div>
+      <div class="full"><button type="submit" style="width:100%"><i class="fas fa-plus"></i> Set points</button></div>
+    </form>
+    <div class="tw mt"><table class="table">
+      <tr><th>Username</th><th>Points</th><th>Invited</th><th>Unlimited</th></tr>
+      ${top.map(u => `<tr><td dir="ltr"><b>${esc(u.username)}</b></td><td>${u.points || 0}</td><td>${u.invited || 0}</td><td>${u.unlimited ? '<span class="badge ok">VIP</span>' : 'No'} <button type="button" data-vip="${esc(u.username)}" data-on="${u.unlimited ? 0 : 1}">${u.unlimited ? 'Turn off VIP' : 'Make VIP'}</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No accounts</td></tr>'}
+    </table></div>`;
+  $('#gpF', el).onsubmit = async e => {
+    e.preventDefault();
+    const name = $('#gpU', el).value.trim(), n = Math.floor(Number($('#gpN', el).value));
+    const user = users.find(x => x.username === name);
+    if (!user) return toast('Account not found', 'err');
+    try {
+      await api('PATCH', `/admin/users/${name}`, { points: Math.max(0, (user.points || 0) + n) });
+      toast('Points saved');
+      adminPoints(el);
+    } catch (err) { toast(err.message, 'err'); }
+  };
+  el.querySelectorAll('[data-vip]').forEach(btn => btn.onclick = async () => {
+    try {
+      await api('PATCH', `/admin/users/${btn.dataset.vip}`, { unlimited: btn.dataset.on === '1' });
+      toast(btn.dataset.on === '1' ? 'VIP turned on' : 'VIP turned off');
+      adminPoints(el);
+    } catch (err) { toast(err.message, 'err'); }
+  });
+}
+
+// Backups: create one that stays on the server, download a copy, upload a saved copy, restore or delete one
+async function adminBackup(el) {
+  const list = await api('GET', '/admin/backup/list');
+  const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  el.innerHTML = `<h2><i class="fas fa-box-archive"></i> Backups</h2>
+    <p class="muted small">Create a copy that stays on the server, download a copy to keep it yourself, or upload a copy you saved before. Restoring replaces accounts and servers with the copy in that file.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" id="bkMake"><i class="fas fa-floppy-disk"></i> Create a backup</button>
+      <button type="button" id="bkDown"><i class="fas fa-download"></i> Download a copy</button>
+      <button type="button" id="bkUp"><i class="fas fa-upload"></i> Upload a backup</button>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="tw mt"><table class="table">
+      <tr><th>File</th><th>Size</th><th>Date</th><th>Actions</th></tr>
+      ${list.map(f => `<tr><td dir="ltr">${esc(f.name)}</td><td>${size(f.size)}</td><td>${new Date(f.at).toLocaleString()}</td>
+        <td><button type="button" data-bkdl="${esc(f.name)}">Download</button>
+        <button type="button" data-bkrestore="${esc(f.name)}">Restore</button>
+        <button type="button" data-bkdel="${esc(f.name)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No saved backups yet</td></tr>'}
+    </table></div>`;
+
+  const fetchFile = async name => {
+    const r = await fetch('/api/admin/backup/file/' + encodeURIComponent(name), { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) throw new Error('Could not download this backup');
+    return r.blob();
+  };
+  const saveBlob = (blob, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+
+  $('#bkMake', el).onclick = async () => {
+    try { const r = await api('POST', '/admin/backup/save'); toast('Backup created: ' + r.name); adminBackup(el); }
+    catch (err) { toast(err.message, 'err'); }
+  };
+  $('#bkDown', el).onclick = async () => {
+    try {
+      const r = await fetch('/api/admin/backup/download', { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) throw new Error('Could not download a copy');
+      saveBlob(await r.blob(), `ico-host-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    } catch (err) { toast(err.message, 'err'); }
+  };
+  $('#bkUp', el).onclick = () => $('#bkFile', el).click();
+  $('#bkFile', el).onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      const r = await api('POST', '/admin/backup/upload', obj);
+      toast('Backup uploaded: ' + r.name);
+      adminBackup(el);
+    } catch (err) { toast(err.message.includes('JSON') ? 'This file is not a valid backup' : err.message, 'err'); }
+    e.target.value = '';
+  };
+  el.querySelectorAll('[data-bkdl]').forEach(btn => btn.onclick = async () => {
+    try { saveBlob(await fetchFile(btn.dataset.bkdl), btn.dataset.bkdl); }
+    catch (err) { toast(err.message, 'err'); }
+  });
+  el.querySelectorAll('[data-bkrestore]').forEach(btn => btn.onclick = async () => {
+    if (!confirm('Restore this backup? Current accounts and servers will be replaced by the copy.')) return;
+    try {
+      const r = await api('POST', '/admin/backup/restore/' + encodeURIComponent(btn.dataset.bkrestore));
+      toast(r.note || 'Restored');
+    } catch (err) { toast(err.message, 'err'); }
+  });
+  el.querySelectorAll('[data-bkdel]').forEach(btn => btn.onclick = async () => {
+    if (!confirm('Delete this backup file?')) return;
+    try { await api('DELETE', '/admin/backup/file/' + encodeURIComponent(btn.dataset.bkdel)); toast('Backup deleted'); adminBackup(el); }
+    catch (err) { toast(err.message, 'err'); }
+  });
+}
+
+async function adminDomains(el) {
+  const list = (await api('GET', '/admin/servers')).filter(s => s.type === 'website');
+  el.innerHTML = `<h2><i class="fas fa-globe"></i> Domains & links (${list.length})</h2>
+    <div class="tw mt"><table class="table">
+      <tr><th>Site</th><th>Owner</th><th>Link</th><th>Domain</th><th>Status</th><th>Action</th></tr>
+      ${list.map(s => `<tr data-id="${esc(s.id)}">
+        <td>${esc(s.name)}</td><td dir="ltr">${esc(s.owner)}</td><td dir="ltr">${esc(s.url || '-')}</td>
+        <td dir="ltr">${esc(s.domain || '-')}${s.domain && s.domainStatus !== 'verified' && s.domainToken ? `<div class="muted small">TXT _ico-verify.${esc(s.domain)} = ico-verify=${esc(s.domainToken)}</div>` : ''}</td>
+        <td>${s.domainStatus ? `<span class="badge ${s.domainStatus === 'verified' ? 'ok' : 'warn'}">${esc(s.domainStatus)}</span>` : '-'}</td>
+        <td>${s.domain && s.domainStatus !== 'verified' ? '<button class="ghost sm" data-act="verify"><i class="fas fa-check"></i> Verify</button>' : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No websites</td></tr>'}
+    </table></div>`;
+  el.onclick = async e => {
+    const b = e.target.closest('[data-act="verify"]');
+    if (!b) return;
+    const id = b.closest('tr').dataset.id;
+    try { await api('POST', `/admin/servers/${id}/domain/verify`); toast('Domain verified'); adminDomains(el); }
+    catch (err) { toast(err.message, 'err'); }
+  };
+}
+
+function adminTerminal(el) {
+  el.innerHTML = `<h2><i class="fas fa-terminal"></i> Terminal</h2>
+    <div class="notice"><i class="fas fa-shield-halved"></i> Runs one command on the host, in the data folder, with a 20 second limit. Every command is written to the activity log.</div>
+    <div class="row mt"><input id="tmCmd" dir="ltr" placeholder="ls -la" style="flex:1 1 300px" autocomplete="off"><button id="tmGo"><i class="fas fa-play"></i> Run</button></div>
+    <pre id="tmOut" class="term mt">$ ready</pre>`;
+  const out = $('#tmOut', el);
+  const run = async () => {
+    const cmd = $('#tmCmd', el).value.trim();
+    if (!cmd) return;
+    out.textContent += `\n$ ${cmd}\n`;
+    try {
+      const r = await api('POST', '/admin/exec', { cmd });
+      out.textContent += (r.stdout || '') + (r.stderr ? `\n${r.stderr}` : '') + `\n[exit ${r.code}]`;
+    } catch (e) { out.textContent += `\n${e.message}`; }
+    out.scrollTop = out.scrollHeight;
+  };
+  $('#tmGo', el).onclick = run;
+  $('#tmCmd', el).onkeydown = e => { if (e.key === 'Enter') run(); };
+}
+
+async function adminStats(el) {
+  const [s, v] = await Promise.all([api('GET', '/admin/stats'), api('GET', '/admin/visits')]);
+  const max = Math.max(1, ...v.days.map(d => d.visits));
+  el.innerHTML = `<h2><i class="fas fa-chart-pie"></i> Statistics</h2>
+    <div class="stats">
+      <div class="stat"><b>${s.users}</b><span>Accounts</span></div>
+      <div class="stat"><b>${s.activeUsers}</b><span>Active</span></div>
+      <div class="stat"><b>${s.bannedUsers}</b><span>Banned</span></div>
+      <div class="stat"><b>${s.newToday}</b><span>New today</span></div>
+      <div class="stat"><b>${s.servers}</b><span>Servers</span></div>
+      <div class="stat"><b>${s.running}</b><span>Running now</span></div>
+      <div class="stat"><b>${s.processes}</b><span>Live bot processes</span></div>
+      <div class="stat"><b>${s.byType.website} / ${s.byType.bot} / ${s.byType.photo}</b><span>Websites / bots / photos</span></div>
+      <div class="stat"><b>${fmt(s.storage)}</b><span>Storage used</span></div>
+      <div class="stat"><b>${s.views}</b><span>Visits to hosted sites</span></div>
+      <div class="stat"><b>${s.allocRam} MB</b><span>RAM allocated to accounts</span></div>
+      <div class="stat"><b>${s.allocCpu}%</b><span>CPU allocated to accounts</span></div>
+      <div class="stat"><b>${s.apiKeys}</b><span>API keys</span></div>
+    </div>
+    <h3 class="mt">Platform visits</h3>
+    <div class="stats">
+      <div class="stat"><b>${v.total}</b><span>Total visits</span></div>
+      <div class="stat"><b>${v.today}</b><span>Visits today</span></div>
+      <div class="stat"><b>${v.uniqueToday}</b><span>Unique visitors today (IP)</span></div>
+    </div>
+    <div class="card mt"><p class="muted small">Last 14 days</p>
+      <div class="chart">${v.days.map(d => `<div class="col" title="${esc(d.day)}: ${d.visits}">
+        <div class="val">${d.visits}</div>
+        <div class="fill" style="height:${Math.max(2, d.visits / max * 100)}%"></div>
+        <div class="lbl">${esc(d.day.slice(5))}</div></div>`).join('')}</div>
+    </div>`;
+}
+
+async function adminAccounts(el) {
+  const users = await api('GET', '/admin/users');
+  el.innerHTML = `<div class="row between"><h2><i class="fas fa-users"></i> Registered accounts (${users.length})</h2>
+      <button id="newAcc"><i class="fas fa-user-plus"></i> New account</button></div>
+    <div class="notice"><i class="fas fa-lock"></i> Passwords are encrypted in the database and cannot be shown. To change one, use "Edit limits".</div>
+    <div class="tw mt"><table class="table">
+      <tr><th>Username</th><th>Password</th><th>Registration IP</th><th>Last IP</th><th>Last login</th><th>Status</th><th>Days</th><th>Actions</th></tr>
+      ${users.map(u => `<tr data-u="${esc(u.username)}">
+        <td dir="ltr"><b>${esc(u.username)}</b></td>
+        <td><span class="mask" title="Encrypted, not shown">••••••••</span></td>
+        <td dir="ltr">${esc(u.regIp || '-')}</td>
+        <td dir="ltr">${esc(u.lastIp || '-')}</td>
+        <td style="white-space:nowrap">${u.lastLogin ? fmtDate(u.lastLogin) : 'Never logged in'}</td>
+        <td><span class="badge ${u.state === 'active' ? 'ok' : 'off'}">${esc(u.state)}</span></td>
+        <td style="white-space:nowrap">${Math.max(0, Math.ceil((u.expiresAt - Date.now()) / 864e5))} / ${u.days}</td>
+        <td><div class="row" style="flex-wrap:nowrap">
+          <button class="ghost sm" data-act="perm" title="Edit limits"><i class="fas fa-sliders-h"></i> Edit limits</button>
+          <button class="ghost sm" data-act="login" title="Log in as user"><i class="fas fa-right-to-bracket"></i> Log in as user</button>
+          <button class="red sm" data-act="del" title="Delete account"><i class="fas fa-trash"></i> Delete account</button>
+        </div></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No accounts</td></tr>'}
+    </table></div>
+    <h3 class="mt">Action log</h3>
+    <div id="auditBox"><p class="muted small">Loading...</p></div>`;
+
+  loadAudit();
+  $('#newAcc', el).onclick = () => newAccountModal(el);
+  el.onclick = async e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const u = b.closest('tr').dataset.u;
+    const user = users.find(x => x.username === u);
+    try {
+      if (b.dataset.act === 'perm') return permModal(user, el);
+      if (b.dataset.act === 'login') return loginAsUser(u);
+      if (b.dataset.act === 'del') {
+        if (!confirm(`Permanently delete account "${u}" and all its servers?`)) return;
+        await api('DELETE', `/admin/users/${u}`);
+        toast('Account deleted', 'info');
+        adminAccounts(el);
+      }
+    } catch (err) { toast(err.message, 'err'); }
+  };
+}
+
+async function loadAudit() {
+  const box = $('#auditBox');
+  if (!box) return;
+  try {
+    const log = await api('GET', '/admin/audit');
+    box.innerHTML = log.length ? `<div class="tw"><table class="table">
+      <tr><th>Time</th><th>Action</th><th>Account</th><th>IP</th></tr>
+      ${log.slice(0, 30).map(x => `<tr><td style="white-space:nowrap">${fmtDate(x.t)}</td><td>${esc(AUDIT_LABEL[x.action] || x.action)}</td><td dir="ltr">${esc(x.target)}</td><td dir="ltr">${esc(x.ip)}</td></tr>`).join('')}
+    </table></div>` : '<p class="muted small">No actions yet</p>';
+  } catch (e) { box.innerHTML = `<p class="muted small">${esc(e.message)}</p>`; }
+}
+
+function modalShell(title, inner, onMount) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-bg';
+  wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="row between"><h2 id="mTitle">${title}</h2><button class="ghost sm" id="mx" aria-label="Close"><i class="fas fa-times"></i></button></div>
+    ${inner}</div>`;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  $('#mx', wrap).onclick = close;
+  wrap.onclick = e => { if (e.target === wrap) close(); };
+  onMount(wrap, close);
+  return wrap;
+}
+
+function newAccountModal(pageEl) {
+  modalShell('<i class="fas fa-user-plus"></i> Create account', `
+    <form id="acF" class="form mt">
+      <div><label for="acU">Username</label><input id="acU" dir="ltr" autocomplete="off"></div>
+      <div><label for="acP">Password</label><input id="acP" dir="ltr" autocomplete="off"></div>
+      <div><label for="acD">Days</label><input id="acD" type="number" inputmode="numeric" value="10" min="1"></div>
+      <div><label for="acS">Storage (GB)</label><input id="acS" type="number" inputmode="decimal" value="3" step="0.1"></div>
+      <div><label for="acR">RAM (MB)</label><input id="acR" type="number" inputmode="numeric" value="512"></div>
+      <div><label for="acC">CPU (%)</label><input id="acC" type="number" inputmode="numeric" value="50"></div>
+      <div class="full"><button type="submit" style="width:100%">Create account</button></div>
+    </form>`, (wrap, close) => {
+    $('#acF', wrap).onsubmit = async e => {
+      e.preventDefault();
+      try {
+        await api('POST', '/admin/users', {
+          username: $('#acU', wrap).value.trim(), password: $('#acP', wrap).value,
+          days: $('#acD', wrap).value, gb: $('#acS', wrap).value, ram: $('#acR', wrap).value, cpu: $('#acC', wrap).value,
+        });
+        close();
+        toast('Account created');
+        adminAccounts(pageEl);
+      } catch (err) { toast(err.message, 'err'); }
+    };
+  });
+}
+
+function permModal(u, pageEl) {
+  modalShell(`<i class="fas fa-sliders-h"></i> Limits for ${esc(u.username)}`, `
+    <form id="pmF" class="form mt">
+      <div><label for="pmR">RAM (MB)</label><input id="pmR" type="number" inputmode="numeric" value="${u.ram}"></div>
+      <div><label for="pmC">CPU (%)</label><input id="pmC" type="number" inputmode="numeric" value="${u.cpu}"></div>
+      <div><label for="pmPts">Points</label><input id="pmPts" type="number" inputmode="numeric" min="0" value="${u.points || 0}"></div>
+      <div><label for="pmS">Storage (GB)</label><input id="pmS" type="number" inputmode="decimal" step="0.1" value="${(u.spaceBytes / GB).toFixed(1)}"></div>
+      <div><label for="pmD">Add days (currently remaining ${Math.max(0, Math.ceil((u.expiresAt - Date.now()) / 864e5))})</label><input id="pmD" type="number" inputmode="numeric" min="0" value="0"></div>
+      <div class="full"><label for="pmP">New password (leave empty to keep)</label><input id="pmP" type="text" dir="ltr" autocomplete="off"></div>
+      <div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--txt);cursor:pointer"><input type="checkbox" id="pmU" ${u.unlimited ? 'checked' : ''}> Unlimited account (servers are free)</label></div>
+      <div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--txt);cursor:pointer"><input type="checkbox" id="pmB" ${u.banned ? 'checked' : ''}> Ban account</label></div>
+      <div class="full"><button type="submit" style="width:100%"><i class="fas fa-save"></i> Save limits</button></div>
+    </form>`, (wrap, close) => {
+    $('#pmF', wrap).onsubmit = async e => {
+      e.preventDefault();
+      const body = {
+        ram: $('#pmR', wrap).value, cpu: $('#pmC', wrap).value, gb: $('#pmS', wrap).value, banned: $('#pmB', wrap).checked,
+        points: $('#pmPts', wrap).value, unlimited: $('#pmU', wrap).checked,
+      };
+      const days = Math.floor(Number($('#pmD', wrap).value));
+      if (days > 0) body.days = days;
+      const pw = $('#pmP', wrap).value;
+      if (pw) body.password = pw;
+      try {
+        await api('PATCH', `/admin/users/${u.username}`, body);
+        close();
+        toast('Limits saved');
+        adminAccounts(pageEl);
+      } catch (err) { toast(err.message, 'err'); }
+    };
+  });
+}
+
+// Opens the user's panel as that user. The admin token is kept so the banner can bring it back
+async function loginAsUser(username) {
+  if (!confirm(`Log in as "${username}"? This action will be recorded in the log.`)) return;
+  const r = await api('POST', `/admin/users/${username}/login-as`);
+  localStorage.setItem('ico_admin_token', token);
+  token = r.token; role = 'user';
+  localStorage.setItem('ico_token', token);
+  localStorage.setItem('ico_role', 'user');
+  go('#/');
+}
+
+async function adminApiKeys(el) {
+  el.innerHTML = `<h2><i class="fas fa-key"></i> API keys</h2>
+    <div class="notice"><i class="fas fa-info-circle"></i> The key lets a bot create servers for any existing account and manage only the servers it created. The full key is shown once, so copy it right away.</div>
+    <form id="akF" class="form mt">
+      <div><label for="akN">Key name (e.g. hosting bot)</label><input id="akN" maxlength="40"></div>
+      <div><label>Permissions</label>
+        <div class="row" style="min-height:40px;gap:14px">
+          <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--txt);cursor:pointer"><input type="checkbox" name="scope" value="create" checked> Create servers</label>
+          <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--txt);cursor:pointer"><input type="checkbox" name="scope" value="manage" checked> Manage its servers</label>
+        </div></div>
+      <div class="full"><button type="submit" style="width:100%"><i class="fas fa-plus"></i> Create key</button></div>
+    </form>
+    <div id="akOut"></div>
+    <h3>Keys</h3>
+    <div id="akList"><p class="muted small">Loading...</p></div>
+    <h3>How to connect</h3>
+    <p class="muted small">Send the key in the header <code>Authorization: Bearer ico_...</code> to the base URL:</p>
+    <div class="addr mt">${location.origin}/api/v1</div>
+    <div class="pre">GET    /me                          key info
+GET    /servers                     servers created by this key
+POST   /servers                     [create] create a server for an existing account
+         {"owner","type":"website|bot|photo","name","lang"?,"siteName"?,
+          "files"?:[{"path","text"|"base64"}],"start"?:true}
+GET    /servers/:id                 server details
+PATCH  /servers/:id                 [manage] {"name"?,"siteName"?,"entry"?}
+DELETE /servers/:id                 [manage] Delete server
+POST   /servers/:id/power           [manage] {"on":true|false}
+GET    /servers/:id/files           [manage] file list
+POST   /servers/:id/files           [manage] {"path","text"|"base64"}
+DELETE /servers/:id/files?path=...  [manage] delete a file
+POST   /servers/:id/zip             [manage] {"data": base64 of a zip file}
+POST   /servers/:id/images          [manage] {"data": dataURL, "name"?, "alias"?}  (for photos)
+DELETE /servers/:id/images/:alias   [manage] delete a photo</div>`;
+  await renderKeys();
+
+  $('#akF', el).onsubmit = async e => {
+    e.preventDefault();
+    const scopes = [...el.querySelectorAll('input[name=scope]:checked')].map(i => i.value);
+    try {
+      const k = await api('POST', '/admin/api-keys', { name: $('#akN', el).value.trim(), scopes });
+      $('#akN', el).value = '';
+      $('#akOut', el).innerHTML = `<div class="card mt" style="border-color:rgba(16,185,129,.5)">
+        <b>New key (shown only once):</b>
+        <div class="addr mt">${esc(k.token)}</div>
+        <div class="row mt"><button id="akCopy"><i class="fas fa-copy"></i> Copy key</button>
+        <button class="ghost" id="akHide">Hide</button></div></div>`;
+      $('#akCopy', el).onclick = () => copyText(k.token);
+      $('#akHide', el).onclick = () => { $('#akOut', el).innerHTML = ''; };
+      renderKeys().catch(err => toast(err.message, 'err'));
+    } catch (err) { toast(err.message, 'err'); }
+  };
+  $('#akList', el).onclick = async e => {
+    const d = e.target.closest('[data-kdel]');
+    if (!d) return;
+    try {
+      if (!confirm('Delete this key? The bot using it will lose access immediately.')) return;
+      await api('DELETE', `/admin/api-keys/${d.dataset.kdel}`);
+      toast('Key deleted', 'info');
+      renderKeys();
+    } catch (err) { toast(err.message, 'err'); }
+  };
+}
+
+async function renderKeys() {
+  const keys = await api('GET', '/admin/api-keys');
+  const box = $('#akList');
+  if (!box) return;
+  box.innerHTML = keys.length ? `<div class="tw"><table class="table">
+      <tr><th>Name</th><th>Key</th><th>Permissions</th><th>Last used</th><th>Action</th></tr>
+      ${keys.map(k => `<tr>
+        <td>${esc(k.name)}</td>
+        <td><code>${esc(k.prefix)}…</code></td>
+        <td>${k.scopes.map(s => `<span class="badge ok">${esc(KEY_SCOPE_LABEL[s] || s)}</span>`).join(' ')}</td>
+        <td style="white-space:nowrap">${k.lastUsed ? fmtDate(k.lastUsed) : 'Never used'}</td>
+        <td><button class="red sm" data-kdel="${esc(k.id)}" aria-label="Delete"><i class="fas fa-trash"></i> Delete</button></td></tr>`).join('')}
+    </table></div>` : '<p class="muted small">No keys yet</p>';
+}
+
+async function adminServers(el) {
+  const list = await api('GET', '/admin/servers');
+  el.innerHTML = `<h2><i class="fas fa-server"></i> Instances (${list.length})</h2>
+    <div class="tw"><table class="table">
+      <tr><th>Owner</th><th>Name</th><th>Type</th><th>Size</th><th>Status</th><th>Action</th></tr>
+      ${list.map(s => `<tr data-id="${esc(s.id)}">
+        <td dir="ltr">${esc(s.owner)}</td>
+        <td>${esc(s.name)} ${s.via === 'api' ? '<span class="badge warn">API</span>' : ''}</td>
+        <td style="white-space:nowrap">${TYPE[s.type][1]}${s.lang ? ' • ' + (LANG[s.lang]?.[0] || '') : ''}</td>
+        <td style="white-space:nowrap">${fmt(s.size)}</td><td>${badge(s)}</td>
+        <td><div class="row">${s.type === 'bot' ? `<button class="ghost sm" data-act="pw" aria-label="Start or stop"><i class="fas ${s.status === 'running' ? 'fa-stop' : 'fa-play'}"></i></button>` : ''}
+          <button class="red sm" data-act="del" aria-label="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No servers</td></tr>'}
+    </table></div>`;
+  el.onclick = async e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const id = b.closest('tr').dataset.id;
+    try {
+      if (b.dataset.act === 'pw') { const s = list.find(x => x.id === id); await api('POST', `/admin/servers/${id}/power`, { on: s.status !== 'running' }); }
+      else if (confirm('Permanently delete this server?')) await api('DELETE', `/admin/servers/${id}`);
+      else return;
+      adminServers(el);
+    } catch (err) { toast(err.message, 'err'); }
+  };
+}
+
+/* ================= Admin: Telegram bot ================= */
+async function adminTelegram(el) {
+  const st = await api('GET', '/admin/telegram');
+  const state = !st.configured ? '<span class="badge">Not connected</span>'
+    : st.running ? `<span class="badge ok">Running as @${esc(st.username)}</span>`
+    : `<span class="badge err">Stopped${st.lastError ? ': ' + esc(st.lastError) : ''}</span>`;
+  el.innerHTML = `<h2><i class="fas fa-robot"></i> Telegram control bot</h2>
+    <p class="mt">${state} <span class="muted">• ${st.linkedChats} linked chat(s)</span></p>
+    ${st.configured ? `<p class="muted mt">Saved token: ••••${esc(st.tokenHint)} (the full token is never shown again)</p>` : ''}
+    <div class="notice mt">
+      <b>Setup:</b> 1) In Telegram, open <b>@BotFather</b> and send <b>/newbot</b>. 2) Copy the token it gives you. 3) Paste it below and press Connect.
+      Users then send /start to your bot and sign in with their panel account.
+    </div>
+    <div class="form mt">
+      <div class="full"><label for="tgTok">Bot token</label><input id="tgTok" dir="ltr" type="password" autocomplete="off" spellcheck="false" placeholder="123456789:AAE..."></div>
+    </div>
+    <div class="row mt">
+      <button id="tgConn"><i class="fas fa-plug"></i> Connect</button>
+      ${st.configured ? '<button id="tgDisc" class="ghost"><i class="fas fa-plug-circle-xmark"></i> Disconnect</button>' : ''}
+    </div>
+    <p class="muted mt">Users sign in from the bot with their panel username and password. Those passwords pass through Telegram, so tell users to use their account password only.</p>`;
+  $('#tgConn', el).onclick = async () => {
+    const tok = $('#tgTok', el).value.trim();
+    if (!tok) return toast('Paste the bot token first', 'err');
+    try {
+      await api('POST', '/admin/telegram', { token: tok });
+      toast('Bot connected', 'info');
+      adminTelegram(el);
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  if ($('#tgDisc', el)) $('#tgDisc', el).onclick = async () => {
+    if (!confirm('Disconnect the Telegram bot? Its token is deleted.')) return;
+    try { await api('POST', '/admin/telegram/disconnect'); toast('Bot disconnected', 'info'); adminTelegram(el); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+function adminSettings(el) {
+  el.innerHTML = `<h2><i class="fas fa-cog"></i> Platform settings</h2>
+    <div class="form">
+      <div><label for="stName">Platform name</label><input id="stName" value="${esc(cfg.platformName)}"></div>
+      <div><label for="stPass">New admin password (leave empty to keep)</label><input id="stPass" type="password" dir="ltr" autocomplete="new-password"></div>
+      <div class="full"><label for="stBc">Broadcast to users (leave empty to clear it)</label><input id="stBc" value="${esc(cfg.broadcast?.text || '')}"></div>
+    </div>
+    <div class="row mt"><button id="stSave"><i class="fas fa-save"></i> Save</button></div>`;
+  $('#stSave', el).onclick = async () => {
+    try {
+      const body = { platformName: $('#stName', el).value.trim(), broadcast: $('#stBc', el).value };
+      const p = $('#stPass', el).value;
+      if (p) body.adminPassword = p;
+      const r = await api('PATCH', '/admin/config', body);
+      cfg = { ...cfg, ...r };
+      toast(p ? 'Saved. Log in with the new password' : 'Saved');
+      route();
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+/* ================= Boot ================= */
+fetch('/api/public').then(r => r.json()).then(d => { cfg = { ...cfg, ...d }; }).catch(() => {}).finally(route);
+</script>
+</body>
+</html>

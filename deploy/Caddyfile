@@ -1,0 +1,6 @@
+# Caddy gets and renews the HTTPS certificate automatically.
+# Replace the domain with yours, and point its DNS record to this server.
+your-domain.example.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:3000
+}
