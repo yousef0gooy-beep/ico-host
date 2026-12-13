@@ -1,5 +1,5 @@
 /*
- * IᑕO ᘜOO ᕼOՏT Telegram control bot. Runs inside the server and needs no npm packages.
+ * YOUSEF GOO HOST Telegram control bot. Runs inside the server and needs no npm packages.
  * Users sign in with their panel account (or create a free one) and manage their servers from Telegram.
  * It uses long polling (getUpdates), so it needs no public address and no certificate.
  */
@@ -535,7 +535,7 @@ module.exports = function createTelegramBot(ctx) {
         [[b('موقع إلكتروني', 'type:website')], [b('بوت', 'type:bot')], [b('مساحة صور', 'type:photo')], [backButton('menu')]]);
       case 'type':
         if (a === 'bot') return show(chat, mid, 'اختر لغة برمجة البوت:',
-          [[b('بايثون', 'lang:py')], [b('جافاسكريبت', 'lang:js')], [b('PHP', 'lang:php')], [b('Java', 'lang:java')], [backButton('new')]]);
+          [[b('Python', 'lang:py')], [b('PHP', 'lang:php')], [b('JavaScript', 'lang:js')], [b('Java', 'lang:java')], [b('C++', 'lang:cpp')], [backButton('new')]]);
         chats.set(chat, { step: 'new_name', data: { type: a } });
         return say(chat, 'أرسل اسم الخادم (حتى 40 حرفًا).', cancelRows);
       case 'lang':
