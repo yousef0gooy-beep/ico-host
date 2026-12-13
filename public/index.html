@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>IᑕO ᘜOO ᕼOՏT</title>
-<meta name="description" content="Host websites, Python, JavaScript, PHP and Java bots, and photos in one panel.">
+<meta name="color-scheme" content="dark light">
+<title>YOUSEF GOO HOST</title>
+<meta name="description" content="Host websites, Python, PHP, JavaScript, Java and C++ bots, and photos in one panel.">
 <meta name="theme-color" content="#060914">
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/icon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
@@ -336,6 +336,30 @@ button.sm{padding:6px 10px;min-height:32px;font-size:12px;border-radius:9px}
 .admin-quick-btn{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:center;transition:all .3s var(--ease);font-size:13px;font-weight:600;color:var(--muted)}
 .admin-quick-btn:hover{border-color:rgba(34,211,238,.5);color:var(--txt);transform:translateY(-3px);box-shadow:0 10px 30px -10px rgba(34,211,238,.3)}
 .admin-quick-btn i{display:block;font-size:22px;margin-bottom:8px;background:linear-gradient(120deg,var(--cyan),var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* YOUSEF GOO HOST — monochrome visual system */
+:root{--bg:#050505;--card:rgba(18,18,18,.94);--line:rgba(255,255,255,.15);--txt:#f7f7f7;--muted:#aaa;--cyan:#fff;--indigo:#fff;--violet:#d9d9d9;--green:#32d583;--red:#ff4d4f;--amber:#f5c451;--ease:cubic-bezier(.2,.8,.2,1)}
+body{background:#050505;color:#f7f7f7}
+body::before,body::after{background:#777;opacity:.07}
+.card,.auth-card,.modal,.plan,.admin-stat-card{background:linear-gradient(145deg,#171717,#090909);border-color:#303030;box-shadow:0 18px 48px -28px #000}
+.brand,.hero .eyebrow,.hero h1 .grad,.price,.feat i,.admin-stat-card .icon{color:#fff;background:none;-webkit-text-fill-color:initial}
+button,.btn,.btn-glow{background:#fff!important;color:#050505!important;box-shadow:0 8px 22px #000!important;border:1px solid #fff}
+button.ghost,.btn-ghost,.ghost{background:#111!important;color:#fff!important;border:1px solid #555!important}
+input,select,textarea{background:#090909;color:#fff;border-color:#444}
+input:focus,select:focus,textarea:focus{border-color:#fff;box-shadow:0 0 0 3px #ffffff20;background:#111}
+.side a.on{background:#fff;color:#050505;box-shadow:none}
+.side a.on i,.side a:hover i{color:#050505}
+.side a{color:#ccc}
+.badge.ok{background:#123c29;color:#7ee2ae}
+.term{background:#020202;border-color:#333;color:#ddd}
+.term .ok{color:#32d583}.term .info{color:#60a5fa}.term .err{color:#ff5555}
+.plan.hot,.plan.sel{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.hero-bg::after{background:linear-gradient(180deg,#0008,#000e)}
+.feat:hover,.admin-stat-card:hover{border-color:#aaa}
+.drop{border-color:#666;color:#ccc}
+.toast{background:#171717;border-color:#444;color:#fff}
+#particles-canvas{opacity:.12}
+
 </style>
 </head>
 <body>
@@ -402,7 +426,8 @@ const b64Of = dataUrl => dataUrl.slice(dataUrl.indexOf(',') + 1);
 const fmtDate = t => new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const GB = 1024 * 1024 * 1024;
 const TYPE = { website: ['fa-globe', 'Website'], bot: ['fa-robot', 'Bot'], photo: ['fa-images', 'Photos'] };
-const LANG = { py: ['Python', 'fab fa-python'], js: ['JavaScript', 'fab fa-js'], php: ['PHP', 'fab fa-php'], java: ['Java', 'fab fa-java'] };
+const LANG = { py: ['Python', 'fab fa-python'], php: ['PHP', 'fab fa-php'], js: ['JavaScript', 'fab fa-js'], java: ['Java', 'fab fa-java'], cpp: ['C++', 'fas fa-code'] };
+const SITE_LANG = { html: 'HTML (Static)', php: 'PHP', js: 'JavaScript / Node.js', java: 'Java (Executable JAR)' };
 const FREE_DEFAULT = { days: 10, gb: 3, ram: 512, cpu: 50 };
 const DEPS_LANG = new Set(['py', 'js']); // languages that have a Packages tab (pip / npm)
 const TEXT_EXT = /\.(txt|md|json|js|ts|py|php|java|html?|css|svg|xml|yml|yaml|env|cfg|ini|csv|sh|go|rb|lock)$/i;
@@ -411,7 +436,7 @@ const AUDIT_LABEL = { 'login-as': 'Log in as admin', edit: 'Edit limits', delete
 
 let token = localStorage.getItem('ico_token') || '';
 let role = localStorage.getItem('ico_role') || '';
-let cfg = { platformName: "IᑕO ᘜOO ᕼOՏT", broadcast: null, free: FREE_DEFAULT };
+let cfg = { platformName: "YOUSEF GOO HOST", broadcast: null, free: FREE_DEFAULT };
 let timer = null;
 
 /* ================= Feedback ================= */
@@ -591,7 +616,7 @@ function landingPage() {
       <div class="hero-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
       <span class="eyebrow reveal"><i class="fas fa-bolt"></i> Hosting that just works</span>
       <h1 class="reveal">Run your <span class="grad">websites, bots and photos</span> in one place</h1>
-      <p class="reveal">Deploy static sites and Python, JavaScript, PHP or Java bots, with live logs, package installs and RAM limits. Encrypted at rest.</p>
+      <p class="reveal">Deploy static sites and Python, PHP, JavaScript, Java or C++ bots, with live logs, package installs and RAM limits. Encrypted at rest.</p>
       <div class="hero-cta reveal"><a class="btn-glow big" href="#plans"><i class="fas fa-gem"></i> Choose a plan</a><a class="btn-ghost big" href="#/login"><i class="fas fa-right-to-bracket"></i> Log in</a></div>
     </section>
     <section class="feats">${feats.map(([i, h, t]) => `<div class="feat reveal"><i class="fas ${i}"></i><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</section>
@@ -749,7 +774,7 @@ async function dashPage() {
 }
 
 function srvCard(s) {
-  const sub = s.type === 'photo' ? `${s.images.length} photos` : s.type === 'bot' ? (LANG[s.lang]?.[0] || '') : 'HTML site';
+  const sub = s.type === 'photo' ? `${s.images.length} photos` : s.type === 'bot' ? (LANG[s.lang]?.[0] || '') : `${SITE_LANG[s.siteLang || 'html'] || 'HTML'} site`;
   return `<article class="card srv" data-open="${esc(s.id)}" tabindex="0" role="link" style="margin:0">
     <div class="row between"><div class="ico shape-${esc(s.type)}"><i class="${iconClass(s)}"></i></div>${badge(s)}</div>
     <h3>${esc(s.name)}</h3><p class="muted small">${TYPE[s.type][1]} • ${sub} • ${fmt(s.size)}</p>
@@ -758,7 +783,9 @@ function srvCard(s) {
 }
 
 function badge(s) {
-  if (s.status === 'installing') return '<span class="badge warn"><i class="fas fa-spinner fa-spin"></i> installing packages</span>';
+  if (s.status === 'installing') return '<span class="badge warn"><i class="fas fa-spinner fa-spin"></i> Installing</span>';
+  if (s.status === 'restarting') return '<span class="badge warn"><i class="fas fa-rotate fa-spin"></i> Restarting</span>';
+  if (s.status === 'error') return '<span class="badge off">Error</span>';
   const map = { running: ['ok', 'Running'], stopped: ['off', 'Stopped'], banned: ['off', 'Banned'], expired: ['off', 'Expired'], deleted: ['off', 'Deleted'] };
   const [c, t] = map[s.state] || ['off', s.state];
   return `<span class="badge ${c}">${c === 'ok' ? '<i class="fas fa-circle" style="font-size:7px"></i>' : ''}${t}</span>`;
@@ -785,9 +812,11 @@ function newServerModal() {
 
   const sync = () => {
     const t = $('#nType', wrap).value;
-    $('#nLangBox', wrap).innerHTML = t === 'bot' ? `<label class="mt" for="nLang">Bot language</label><select id="nLang">${Object.entries(LANG).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select>` : '';
+    const previousSiteLang = $('#nSiteLang', wrap)?.value || 'html';
+    $('#nLangBox', wrap).innerHTML = t === 'bot' ? `<label class="mt" for="nLang">Bot language</label><select id="nLang">${Object.entries(LANG).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select>` : t === 'website' ? `<label class="mt" for="nSiteLang">Website runtime</label><select id="nSiteLang">${Object.entries(SITE_LANG).map(([k, v]) => `<option value="${k}" ${k === previousSiteLang ? 'selected' : ''}>${v}</option>`).join('')}</select><p class="muted small">Java websites must upload an executable .jar file. Node.js projects should include package.json when dependencies are needed.</p>` : '';
     $('#nLinkBox', wrap).innerHTML = t === 'website' ? `<label class="mt" for="nLink">Website link</label><input id="nLink" dir="ltr" maxlength="60" placeholder="mysite  or  mysite.com"><p class="muted small">Your link is saved exactly as you type it. A domain needs a TXT record to be verified (shown after you create the site).</p>` : '';
-    $('#nFileLabel', wrap).textContent = t === 'website' ? 'Website files: HTML, CSS and images, or a zip of a full site' : t === 'bot' ? 'Bot files (any language) or a zip' : 'Photos';
+    const runtime = previousSiteLang;
+    $('#nFileLabel', wrap).textContent = t === 'website' ? (runtime === 'html' ? 'Website files: HTML, CSS, JavaScript and images, or a ZIP' : runtime === 'java' ? 'Java website: upload an executable .jar file or ZIP containing it' : `${SITE_LANG[runtime]} website files, or a ZIP`) : t === 'bot' ? 'Bot files or a ZIP' : 'Photos';
     const files = $('#nFiles', wrap);
     files.accept = t === 'photo' ? 'image/*' : '';
     files.multiple = true;
@@ -796,12 +825,14 @@ function newServerModal() {
   };
   $('#nType', wrap).onchange = sync;
   sync();
+  wrap.addEventListener('change', e => { if (e.target.id === 'nSiteLang') sync(); });
   $('#nFiles', wrap).onchange = e => { $('#nFileTxt', wrap).textContent = `${e.target.files.length} file(s) selected`; };
 
   $('#nGo', wrap).onclick = async () => {
     const name = $('#nName', wrap).value.trim();
     const type = $('#nType', wrap).value;
     const lang = $('#nLang', wrap)?.value || null;
+    const siteLang = $('#nSiteLang', wrap)?.value || 'html';
     const files = [...$('#nFiles', wrap).files];
     if (!name) return toast('Enter a server name', 'err');
     if (type === 'bot' && !files.length) return toast('Upload the bot files first', 'err');
@@ -810,15 +841,15 @@ function newServerModal() {
     btn.disabled = true;
     try {
       const link = type === 'website' ? ($('#nLink', wrap)?.value || '').trim() : '';
-      const s = await api('POST', '/servers', { name, type, lang, siteName: name, link });
+      const s = await api('POST', '/servers', { name, type, lang, siteLang, siteName: name, link });
       // One HTML file on a new website becomes its homepage
       const single = type === 'website' && files.length === 1 && !/\.zip$/i.test(files[0].name) && /\.html?$/i.test(files[0].name);
       for (let i = 0; i < files.length; i++) {
         $('#nProg', wrap).textContent = `Uploading ${i + 1} / ${files.length}...`;
         await uploadFile(s.id, type, files[i], single ? 'index.html' : undefined);
       }
-      if (type === 'bot') {
-        $('#nProg', wrap).textContent = 'Starting the bot...';
+      if (type === 'bot' || (type === 'website' && siteLang !== 'html')) {
+        $('#nProg', wrap).textContent = type === 'bot' ? 'Starting the bot...' : 'Starting the website runtime...';
         await api('POST', `/servers/${s.id}/power`, { on: true }).catch(e => toast(e.message, 'err'));
       }
       close();
@@ -846,13 +877,14 @@ async function serverPage(id, tab) {
   const tabs = [['log', 'fa-terminal', 'LOG'], ['file', 'fa-folder-open', 'File']];
   if (s.type === 'bot' && DEPS_LANG.has(s.lang)) tabs.push(['packages', 'fa-box-open', 'Packages']);
   tabs.push(['settings', 'fa-sliders-h', 'Settings'], ['resources', 'fa-microchip', 'Resources']);
-  // While a bot is running or installing its libraries, the same button stops it (and cancels the install)
+  // Dynamic websites and bots share the same process controls; static HTML and photo hosting run automatically.
+  const controllable = s.type === 'bot' || (s.type === 'website' && s.siteLang !== 'html');
   const isRun = s.status === 'running' || s.status === 'installing';
   mount(`
     <section class="card row between">
       <div class="row"><div class="ico">${s.image ? `<img src="${esc(s.image)}" alt="">` : `<i class="${iconClass(s)}"></i>`}</div>
-        <div><h2 style="margin:0">${esc(s.name)}</h2><div class="muted small">${TYPE[s.type][1]}${s.type === 'bot' ? ' • ' + (LANG[s.lang]?.[0] || '') : ''}${s.via === 'api' ? ' • via API' : ''}</div></div></div>
-      <div class="row">${badge(s)}${s.type === 'bot' ? `<button id="pw" class="${isRun ? 'red' : 'green'}"><i class="fas ${isRun ? 'fa-stop' : 'fa-play'}"></i> ${isRun ? 'Stop' : 'Start'}</button>` : ''}</div>
+        <div><h2 style="margin:0">${esc(s.name)}</h2><div class="muted small">${TYPE[s.type][1]}${s.type === 'bot' ? ' • ' + (LANG[s.lang]?.[0] || '') : s.type === 'website' ? ' • ' + (SITE_LANG[s.siteLang || 'html'] || 'HTML') : ''}${s.via === 'api' ? ' • via API' : ''}</div></div></div>
+      <div class="row">${badge(s)}${controllable ? `<button id="pw" class="${isRun ? 'red' : 'green'}"><i class="fas ${isRun ? 'fa-stop' : 'fa-play'}"></i> ${isRun ? 'Stop' : 'Start'}</button>` : ''}</div>
     </section>
     <div class="layout"><nav class="card side" style="padding:8px">
       ${tabs.map(([k, i, n]) => `<a href="#/srv/${id}/${k}" class="${tab === k ? 'on' : ''}"><i class="fas ${i}"></i> ${n}</a>`).join('')}
