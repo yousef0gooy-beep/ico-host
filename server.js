@@ -38,7 +38,7 @@ const LIM = { site: 5 * MB, bot: 20 * MB, img: 2 * MB, avatar: 200 * 1024, files
 const FREE = { days: Number(process.env.FREE_DAYS) || 10, gb: Number(process.env.FREE_GB) || 3, ram: Number(process.env.FREE_RAM_MB) || 512, cpu: Number(process.env.FREE_CPU) || 50 };
 const FORCE_HTTPS = /^(1|true|yes)$/i.test(process.env.FORCE_HTTPS || '');
 // Brand name and the Telegram bot that every platform message points to
-const BRAND_NAME = 'IᑕO ᘜOO ᕼOՏT';
+const BRAND_NAME = 'YOUSEF GOO HOST';
 const BOT_USERNAME = (process.env.BOT_USERNAME || 'ico_gbot').replace(/^@/, '').trim();
 // Points system: free servers per account, cost of each server after them, points earned per invited user
 const FREE_SERVERS = 2, SERVER_COST = 5, INVITE_POINTS = 1;
@@ -71,11 +71,13 @@ const SITE = {
 // Content-Security-Policy for platform pages. Scripts and styles are inline in the single-page UI, so they are allowed.
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 const TYPES = ['website', 'bot', 'photo'];
+const SITE_LANGS = ['html', 'php', 'js', 'java'];
 const LANGS = {
   py:   { name: 'Python',     entry: ['main.py', 'bot.py', 'app.py'], ext: '.py' },
   js:   { name: 'JavaScript', entry: ['index.js', 'bot.js', 'main.js'], ext: '.js' },
   php:  { name: 'PHP',        entry: ['index.php'], ext: '.php' },
   java: { name: 'Java',       entry: ['Main.java'], ext: '.java' },
+  cpp:  { name: 'C++',         entry: ['main.cpp', 'bot.cpp', 'app.cpp'], ext: '.cpp' },
 };
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -443,7 +445,7 @@ function siteState(s) {
 function serverView(s, full = false) {
   const u = db.users[s.owner];
   const v = {
-    id: s.id, type: s.type, lang: s.lang || null, name: s.name, siteName: s.siteName || '', entry: s.entry || '',
+    id: s.id, type: s.type, lang: s.lang || null, siteLang: s.siteLang || 'html', name: s.name, siteName: s.siteName || '', entry: s.entry || '',
     owner: s.owner, status: s.status, state: siteState(s), size: s.size || 0, views: s.views || 0, hits: s.hits || 0,
     createdAt: s.createdAt, stats: s.stats || { ram: 0, cpu: 0 }, image: s.image || '', via: s.via || 'panel',
     limits: u ? { ram: u.ram, cpu: u.cpu, spaceBytes: u.spaceBytes } : null,
@@ -474,6 +476,8 @@ function buildServer(u, b, via = 'panel', keyId = null) {
   if (!name) throw httpErr(400, 'Enter a server name');
   const lang = type === 'bot' ? String(b.lang || '') : null;
   if (type === 'bot' && !LANGS[lang]) throw httpErr(400, 'Choose a valid language for the bot');
+  const siteLang = type === 'website' ? String(b.siteLang || 'html') : null;
+  if (type === 'website' && !SITE_LANGS.includes(siteLang)) throw httpErr(400, 'Choose HTML, PHP, JavaScript or Java for the website');
   const q = serverQuota(u);
   if (!u.unlimited && q.used >= LIM.servers) throw httpErr(400, `The maximum is ${LIM.servers} servers`);
   if (!q.canCreate) throw httpErr(402, `You need ${q.need} more points for this server. The first ${FREE_SERVERS} are free, then each costs ${SERVER_COST} points. Share your invite link to earn points.`);
@@ -481,15 +485,17 @@ function buildServer(u, b, via = 'panel', keyId = null) {
   const link = type === 'website' ? parseSiteLink(b.link ?? b.slug ?? b.domain) : { slug: '', domain: '' };
   const sid = 's' + rnd(8);
   const s = {
-    id: sid, type, lang, name,
+    id: sid, type, lang, siteLang, name,
     siteName: type === 'website' ? (String(b.siteName || '').trim().slice(0, 60) || name) : '',
-    owner: u.username, status: type === 'bot' ? 'stopped' : 'running', size: 0, views: 0, hits: 0, daily: {},
-    logs: [], images: [], entry: type === 'website' ? 'index.html' : '', createdAt: now(), image: '',
+    owner: u.username, status: type === 'bot' || (type === 'website' && siteLang !== 'html') ? 'stopped' : 'running', size: 0, views: 0, hits: 0, daily: {},
+    logs: [], images: [], entry: type === 'website' ? ({ html: 'index.html', php: 'index.php', js: 'server.js', java: 'server.jar' }[siteLang]) : '', createdAt: now(), image: '',
     via, keyId, slug: link.slug, domain: link.domain,
     domainToken: link.domain ? rnd(12) : '', domainVerified: false,
   };
   fs.mkdirSync(srvDir(sid), { recursive: true });
-  if (type === 'website') fs.writeFileSync(path.join(srvDir(sid), 'index.html'), '<!doctype html><meta charset="utf-8"><title>My site</title><h1>Upload your site files from the server panel</h1>');
+  if (type === 'website' && siteLang === 'html') fs.writeFileSync(path.join(srvDir(sid), 'index.html'), '<!doctype html><meta charset="utf-8"><title>My site</title><h1>Upload your site files from the server panel</h1>');
+  if (type === 'website' && siteLang === 'php') fs.writeFileSync(path.join(srvDir(sid), 'index.php'), '<?php echo \"YOUSEF GOO HOST\";');
+  if (type === 'website' && siteLang === 'js') fs.writeFileSync(path.join(srvDir(sid), 'server.js'), 'const http=require(\"http\");\nconst port=Number(process.env.PORT||3000);\nhttp.createServer((req,res)=>{res.end(\"YOUSEF GOO HOST\");}).listen(port,\"0.0.0.0\");');
   db.servers[sid] = s;
   // Points are charged only after the server exists
   if (q.cost) u.points -= q.cost;
@@ -537,7 +543,7 @@ function writeInput(s, line) {
   logLine(s, 'info', '> ' + String(line).slice(0, 300));
 }
 function setPower(s, on) {
-  if (s.type !== 'bot') throw httpErr(400, 'This type runs automatically');
+  if (s.type !== 'bot' && !(s.type === 'website' && s.siteLang !== 'html')) throw httpErr(400, 'Static HTML websites and image servers run automatically');
   if (!on) return stopServer(s);
   if (procs.has(s.id) || installs.has(s.id)) return;
   const err = preflight(s);
@@ -572,6 +578,7 @@ function saveFile(s, u, rel, buf) {
   refreshSize(s);
   // Re-picked on every save, so main.py still wins when it is uploaded after utils.py
   if (s.type === 'bot' && !s.entryManual) s.entry = firstEntry(srvDir(s.id), s.lang);
+  if (s.type === 'website' && s.siteLang === 'java' && /\.jar$/i.test(rel)) s.entry = rel;
   logLine(s, 'ok', `Saved ${rel}`);
 }
 function removeFile(s, rel) {
@@ -617,6 +624,8 @@ function deleteServerFully(s) {
 
 /* ================= Processes (real bots) ================= */
 const procs = new Map(); // serverId -> { child, port, lastTicks, lastAt, paused, stopping }
+const restartTimers = new Map();
+const restartAttempts = new Map();
 let portCursor = 20000;
 const nextPort = () => (portCursor = portCursor >= 29999 ? 20000 : portCursor + 1);
 
@@ -628,6 +637,10 @@ function buildCommand(s) {
   if (s.lang === 'py') return { cmd: `exec nice -n 10 python3 -u ${q(s.entry)}` };
   if (s.lang === 'js') return { cmd: `exec nice -n 10 node ${q(s.entry)}` };
   if (s.lang === 'php') { const port = nextPort(); return { port, cmd: `exec nice -n 10 php -S 127.0.0.1:${port} -t .` }; }
+  if (s.lang === 'cpp') {
+    const src = q(s.entry);
+    return { cmd: `g++ -std=c++17 -O2 -pipe ${src} -o ./.host-app && exec nice -n 10 ./.host-app` };
+  }
   // Compile every .java file in the folder tree, so the entry point may live in a subfolder
   const main = path.basename(s.entry, '.java');
   const compile = `rm -rf out && mkdir -p out && find . -name '*.java' -print0 | xargs -0 javac -d out || { echo '[error] Java compilation failed, see the errors above' >&2; exit 1; }`;
@@ -643,9 +656,18 @@ function signalProc(p, sig) {
 // Checks that a bot can start at all; returns an Arabic error message, or null when it can
 function preflight(s) {
   const entryPath = s.entry ? inDir(srvDir(s.id), s.entry) : null;
-  if (!entryPath || !fs.existsSync(entryPath)) return 'No main file. Upload the files first';
+  if (!entryPath || !fs.existsSync(entryPath)) return 'Main file not found. Upload the required project files first';
+  if (s.type === 'website' && s.siteLang === 'java' && !/\.jar$/i.test(s.entry)) return 'Java websites must upload an executable .jar file named server.jar or set it as the main file';
   const u = db.users[s.owner];
   if (!u || accState(u) !== 'active') return 'Account is not active';
+  return null;
+}
+
+function buildWebsiteCommand(s) {
+  const dir = srvDir(s.id), port = nextPort();
+  if (s.siteLang === 'php') return { cmd: 'php', args: ['-S', `127.0.0.1:${port}`, '-t', dir], port };
+  if (s.siteLang === 'js') return { cmd: 'node', args: [s.entry], port };
+  if (s.siteLang === 'java') return { cmd: 'java', args: ['-jar', s.entry], port };
   return null;
 }
 
@@ -663,32 +685,68 @@ function pipeLines(s, stream, type, prefix = '') {
 }
 
 function startServer(s) {
-  if (s.type !== 'bot') { s.status = 'running'; saveDB(); return null; }
+  const dynamicSite = s.type === 'website' && s.siteLang !== 'html';
+  if (s.type !== 'bot' && !dynamicSite) { s.status = 'running'; saveDB(); return null; }
+  if (restartTimers.has(s.id)) { clearTimeout(restartTimers.get(s.id)); restartTimers.delete(s.id); }
   if (procs.has(s.id)) return null;
+  s.autoRestart = true;
   const err = preflight(s);
   if (err) return err;
   const dir = srvDir(s.id);
-  const spec = buildCommand(s);
-  const child = spawn('/bin/sh', ['-c', spec.cmd], {
-    cwd: dir,
-    // PYTHONPATH is where the Packages tab installs Python libraries (see runInstall)
-    env: { PATH: process.env.PATH, HOME: dir, LANG: 'C.UTF-8', PYTHONPATH: path.join(dir, '.libs'), PYTHONDONTWRITEBYTECODE: '1' },
-    stdio: ['pipe', 'pipe', 'pipe'], detached: true, // stdin is open so the Telegram bot can send console input
-  });
+  const spec = dynamicSite ? buildWebsiteCommand(s) : buildCommand(s);
+  // Never pass platform secrets (admin password, DATA_KEY, Telegram token, etc.) into customer code.
+  const runtimeEnv = { PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', HOME: dir, LANG: 'C.UTF-8', PYTHONPATH: path.join(dir, '.libs'), PYTHONDONTWRITEBYTECODE: '1', NODE_ENV: 'production' };
+  if (spec.port) runtimeEnv.PORT = String(spec.port);
+  const child = dynamicSite
+    ? spawn(spec.cmd, spec.args, { cwd: dir, env: runtimeEnv, stdio: ['pipe', 'pipe', 'pipe'], detached: true })
+    : spawn('/bin/sh', ['-c', spec.cmd], { cwd: dir, env: runtimeEnv, stdio: ['pipe', 'pipe', 'pipe'], detached: true });
   if (!child.pid) return 'Could not start the bot on the server';
   child.stdin.on('error', () => {}); // a bot that exits closes its stdin; that must not crash the platform
   const p = { child, port: spec.port || null, lastTicks: 0, lastAt: 0, paused: false, stopping: false };
   procs.set(s.id, p);
+  // A successful launch clears the retry backoff so a later independent crash starts with a short delay.
+  const healthyTimer = setTimeout(() => { if (procs.get(s.id) === p) restartAttempts.delete(s.id); }, 60000);
+  healthyTimer.unref?.();
   s.status = 'running';
   s.pid = child.pid;
-  logLine(s, 'ok', `Starting ${LANGS[s.lang].name} — ${s.entry}`);
-  pipeLines(s, child.stdout, 'info');
+  logLine(s, 'ok', dynamicSite ? `Starting ${({ php: 'PHP website', js: 'Node.js website', java: 'Java website' })[s.siteLang]} — ${s.entry} on port ${spec.port}` : `Starting ${LANGS[s.lang].name} — ${s.entry}`);
+  pipeLines(s, child.stdout, 'ok');
   pipeLines(s, child.stderr, 'err');
   child.on('exit', (code, signal) => {
     if (procs.get(s.id) === p) procs.delete(s.id);
     s.pid = null;
-    if (!p.stopping) s.status = 'stopped';
-    logLine(s, 'warn', `Bot exited (code ${code ?? signal})`);
+    logLine(s, p.stopping ? 'warn' : 'err', `${dynamicSite ? 'Website process' : 'Bot'} exited (code ${code ?? signal})`);
+    if (p.stopping || s.autoRestart !== true || !db.servers[s.id]) {
+      if (!p.stopping) s.status = 'stopped';
+      saveDB();
+      return;
+    }
+    // Unexpected exit: retry with capped exponential backoff. Manual stop disables autoRestart.
+    const attempt = (restartAttempts.get(s.id) || 0) + 1;
+    restartAttempts.set(s.id, attempt);
+    const delay = Math.min(60000, 2000 * (2 ** Math.min(attempt - 1, 5)));
+    s.status = 'restarting';
+    logLine(s, 'warn', `Unexpected exit. Automatic restart ${attempt} scheduled in ${Math.ceil(delay / 1000)}s`);
+    saveDB();
+    const timer = setTimeout(() => {
+      restartTimers.delete(s.id);
+      if (!db.servers[s.id] || s.autoRestart !== true || procs.has(s.id)) return;
+      const problem = preflight(s);
+      if (problem) {
+        s.status = 'error';
+        logLine(s, 'err', `Auto-restart blocked: ${problem}. Fix the server files/settings, then start it again.`);
+        saveDB();
+        return;
+      }
+      const startError = depsNeeded(s) ? runInstall(s, { packages: null, start: true }) : startServer(s);
+      if (startError) {
+        s.status = 'error';
+        logLine(s, 'err', `Auto-restart failed: ${startError}`);
+        saveDB();
+      }
+    }, delay);
+    timer.unref?.();
+    restartTimers.set(s.id, timer);
   });
   child.on('error', e => logLine(s, 'err', e.message));
   saveDB();
@@ -696,6 +754,11 @@ function startServer(s) {
 }
 
 function stopServer(s, silent = false) {
+  s.autoRestart = false;
+  restartAttempts.delete(s.id);
+  const rt = restartTimers.get(s.id);
+  if (rt) clearTimeout(rt);
+  restartTimers.delete(s.id);
   const j = installs.get(s.id);
   if (j) { j.cancelled = true; installs.delete(s.id); signalProc(j, 'SIGTERM'); }
   const p = procs.get(s.id);
@@ -718,6 +781,8 @@ function stopServer(s, silent = false) {
 /* ================= Dependencies: pip and npm, installed into the server's own folder ================= */
 const installs = new Map(); // serverId -> { child, cancelled, start }
 const DEPS_FILE = { py: 'requirements.txt', js: 'package.json' };
+const dependencyLanguage = s => s.type === 'website' ? s.siteLang : s.lang;
+const dependencyFile = s => DEPS_FILE[dependencyLanguage(s)] || null;
 const MAX_PKGS = 20;
 // Names are checked before they go anywhere. Arguments are passed to the process as an array, never through a shell
 const PIP_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?((==|>=|<=|~=|!=|>|<)[A-Za-z0-9.*+!_-]+)?$/;
@@ -727,12 +792,12 @@ const fileHash = file => { try { return sha256(fs.readFileSync(file)); } catch {
 
 // True when the dependency file changed since the last successful install, or npm's node_modules is missing
 function depsNeeded(s) {
-  const file = DEPS_FILE[s.lang];
+  const file = dependencyFile(s);
   if (!file) return false;
   const full = path.join(srvDir(s.id), file);
   if (!fs.existsSync(full)) return false;
   if (fileHash(full) !== s.depsHash) return true;
-  return s.lang === 'js' && !fs.existsSync(path.join(srvDir(s.id), 'node_modules'));
+  return dependencyLanguage(s) === 'js' && !fs.existsSync(path.join(srvDir(s.id), 'node_modules'));
 }
 
 function installCommand(s, packages) {
@@ -755,7 +820,7 @@ function installCommand(s, packages) {
 function runInstall(s, { packages = null, start = false }) {
   const dir = srvDir(s.id);
   const spec = installCommand(s, packages);
-  const what = packages ? packages.join(' ') : DEPS_FILE[s.lang];
+  const what = packages ? packages.join(' ') : dependencyFile(s);
   const child = spawn(spec.cmd, spec.args, { cwd: dir, env: spec.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   const job = { child, cancelled: false, start };
   installs.set(s.id, job);
@@ -770,9 +835,31 @@ function runInstall(s, { packages = null, start = false }) {
     if (installs.get(s.id) === job) installs.delete(s.id);
     s.status = 'stopped';
     if (job.cancelled) { logLine(s, 'warn', 'Install cancelled'); return saveDB(); }
-    if (code !== 0) { logLine(s, 'err', `Install failed (code ${code}). Check the [install] messages above, then try again`); return saveDB(); }
+    if (code !== 0) {
+      logLine(s, 'err', `Install failed (code ${code}). Check the [install] messages above.`);
+      // When installation was part of an automatic start/restart, retry transient registry/network failures.
+      // Manual installs remain stopped and never unexpectedly launch a server.
+      if (job.start && s.autoRestart === true && db.servers[s.id]) {
+        const attempt = (restartAttempts.get(s.id) || 0) + 1;
+        restartAttempts.set(s.id, attempt);
+        const delay = Math.min(60000, 5000 * (2 ** Math.min(attempt - 1, 4)));
+        s.status = 'restarting';
+        logLine(s, 'warn', `Dependency installation will retry automatically in ${Math.ceil(delay / 1000)}s (attempt ${attempt})`);
+        const timer = setTimeout(() => {
+          restartTimers.delete(s.id);
+          if (!db.servers[s.id] || s.autoRestart !== true || procs.has(s.id) || installs.has(s.id)) return;
+          const problem = preflight(s);
+          if (problem) { s.status = 'error'; logLine(s, 'err', `Automatic retry blocked: ${problem}`); return saveDB(); }
+          runInstall(s, { packages: null, start: true });
+        }, delay);
+        timer.unref?.();
+        restartTimers.set(s.id, timer);
+      }
+      return saveDB();
+    }
     // A full install marks the dependency file as done. A manual install leaves that mark alone, except npm, which edits package.json
-    if (!packages || s.lang === 'js') s.depsHash = fileHash(path.join(dir, DEPS_FILE[s.lang]));
+    if (!packages || dependencyLanguage(s) === 'js') s.depsHash = fileHash(path.join(dir, dependencyFile(s)));
+    if (s.type === 'website' && s.siteLang === 'js') logLine(s, 'info', 'Node.js website dependencies are ready');
     refreshSize(s);
     logLine(s, 'ok', 'Install complete');
     const u = db.users[s.owner];
@@ -853,7 +940,7 @@ function sampleProcs() {
     p.lastAt = t;
     s.stats = { ram: Math.round(rss), cpu: Math.round(pct) };
     if (rss > u.ram) {
-      logLine(s, 'err', `RAM limit exceeded (${Math.round(rss)} / ${u.ram} MB), bot stopped`);
+      logLine(s, 'err', `RAM limit exceeded (${Math.round(rss)} / ${u.ram} MB); process stopped by the resource guard`);
       stopServer(s, true);
       continue;
     }
@@ -912,7 +999,13 @@ async function unpackZip(s, base64) {
   await extractZip(s, base64);
   refreshSize(s);
   if (s.type === 'bot' && !s.entryManual) s.entry = firstEntry(srvDir(s.id), s.lang);
-  if (s.type === 'website' && !fs.existsSync(path.join(srvDir(s.id), 'index.html'))) logLine(s, 'warn', 'index.html was not found in the archive');
+  if (s.type === 'website') {
+    const files = listFiles(srvDir(s.id)).map(f => f.path);
+    if (s.siteLang === 'php') s.entry = ['index.php', 'public/index.php'].find(x => files.includes(x)) || files.find(x => x.endsWith('.php')) || s.entry;
+    if (s.siteLang === 'js') s.entry = ['server.js', 'index.js', 'app.js'].find(x => files.includes(x)) || files.find(x => x.endsWith('.js')) || s.entry;
+    if (s.siteLang === 'java') s.entry = ['server.jar', 'app.jar'].find(x => files.includes(x)) || files.find(x => x.endsWith('.jar')) || s.entry;
+    if (s.siteLang === 'html' && !files.includes('index.html')) logLine(s, 'warn', 'index.html was not found in the archive');
+  }
   logLine(s, 'ok', 'Archive extracted');
 }
 
@@ -943,7 +1036,7 @@ function writeBackup(obj) {
 // Running bots are stopped first, because their processes belong to the old data
 function restoreSnapshot(imported) {
   if (!validBackup(imported)) throw httpErr(400, 'This file is not a valid platform backup');
-  for (const sv of Object.values(db.servers)) if (sv.type === 'bot' && procs.has(sv.id)) { try { stopServer(sv); } catch {} }
+  for (const sv of Object.values(db.servers)) if ((sv.type === 'bot' || (sv.type === 'website' && sv.siteLang !== 'html')) && procs.has(sv.id)) { try { stopServer(sv); } catch {} }
   const live = db;
   const keep = { telegram: live.config.telegram || null, adminUser: live.config.adminUser, adminHash: live.config.adminHash };
   for (const key of Object.keys(live)) delete live[key];
@@ -1005,8 +1098,20 @@ async function verifyDomain(s) {
   return ok;
 }
 
+function proxyWebsite(req, res, s, reqPath) {
+  const p = procs.get(s.id);
+  if (!p || !p.port || siteState(s) !== 'running') return text(res, 503, 'Website runtime is not running');
+  const targetPath = (reqPath || '/') + (new URL(req.url, 'http://localhost').search || '');
+  const up = http.request({ host: '127.0.0.1', port: p.port, path: targetPath, method: req.method, headers: { ...req.headers, host: `127.0.0.1:${p.port}` } }, r => {
+    res.writeHead(r.statusCode || 502, r.headers); r.pipe(res);
+  });
+  up.on('error', () => { if (!res.headersSent) text(res, 502, 'Website runtime is not responding'); else res.destroy(); });
+  req.pipe(up);
+}
+
 function serveSiteFile(req, res, s, reqPath) {
   if (!s || s.type !== 'website' || siteState(s) !== 'running') return text(res, 404, 'Site is unavailable');
+  if (s.siteLang && s.siteLang !== 'html') return proxyWebsite(req, res, s, reqPath);
   let decoded;
   try { decoded = decodeURIComponent(reqPath || '/'); }
   catch { return text(res, 400, 'Invalid path'); }
@@ -1560,7 +1665,7 @@ const server = http.createServer(async (req, res) => {
     if (pn.startsWith('/api/')) return await api(req, res, url);
     // A verified custom domain serves its site at the root of that domain
     const host = String(req.headers.host || '').split(':')[0].toLowerCase();
-    if (host && !platformHosts().includes(host) && req.method === 'GET') {
+    if (host && !platformHosts().includes(host)) {
       const ds = findDomainSite(host);
       if (ds) return serveSiteFile(req, res, ds, pn);
     }
@@ -1569,7 +1674,7 @@ const server = http.createServer(async (req, res) => {
     if (pn.startsWith('/hook/')) return proxyHook(req, res, url);
     // A website's exact slug: /mysite and /mysite/anything
     const first = pn.split('/')[1] || '';
-    if (first && !RESERVED_SLUGS.has(first) && SLUG_RE.test(first) && req.method === 'GET') {
+    if (first && !RESERVED_SLUGS.has(first) && SLUG_RE.test(first)) {
       const ss = findSlugSite(first);
       if (ss) {
         if (pn === '/' + first) { res.writeHead(301, { Location: `/${first}/` }); return res.end(); }
@@ -1586,7 +1691,7 @@ const server = http.createServer(async (req, res) => {
 
 /* ================= Boot ================= */
 function checkTools() {
-  for (const t of ['python3', 'node', 'npm', 'php', 'javac', 'java', 'unzip']) {
+  for (const t of ['python3', 'node', 'npm', 'php', 'javac', 'java', 'g++', 'unzip']) {
     try { execFileSync('/bin/sh', ['-c', `command -v ${t}`], { stdio: 'ignore' }); }
     catch { console.warn(`[warning] Tool not installed: ${t} (bots that need it will not work)`); }
   }
@@ -1632,7 +1737,8 @@ const bot = require('./telegram-bot.js')({
   BRAND_NAME, BOT_USERNAME, FREE_SERVERS, SERVER_COST, INVITE_POINTS, PLANS: SITE.plans, TELEGRAM_HANDLE: SITE.telegram,
   PUBLIC_URL: (process.env.PUBLIC_URL || '').replace(/\/+$/, ''),
 });
-for (const s of Object.values(db.servers)) if (s.type === 'bot' && s.status === 'running') { s.status = 'stopped'; s.pid = null; }
+const resumeBots = Object.values(db.servers).filter(s => (s.type === 'bot' || (s.type === 'website' && s.siteLang !== 'html')) && s.status === 'running');
+for (const s of resumeBots) { s.pid = null; s.autoRestart = true; s.status = 'restarting'; }
 checkTools();
 setInterval(sampleProcs, 1000);
 setInterval(purgeExpired, 60000);
@@ -1655,4 +1761,13 @@ server.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already in use` : e.message);
   process.exit(1);
 });
-server.listen(PORT, '0.0.0.0', () => console.log(`IᑕO ᘜOO ᕼOՏT listening on 0.0.0.0:${PORT}`));
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`YOUSEF GOO HOST listening on 0.0.0.0:${PORT}`);
+  for (const s of resumeBots) {
+    const issue = preflight(s);
+    if (issue) { s.status = 'error'; logLine(s, 'err', `Startup recovery blocked: ${issue}`); continue; }
+    const result = depsNeeded(s) ? runInstall(s, { packages: null, start: true }) : startServer(s);
+    if (result) { s.status = 'error'; logLine(s, 'err', `Startup recovery failed: ${result}`); }
+  }
+  saveDB();
+});
