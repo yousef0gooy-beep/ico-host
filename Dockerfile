@@ -1,9 +1,9 @@
-# Railway production image for ICO Host
+# Railway production image for YOUSEF GOO HOST
 FROM node:22-bookworm-slim
 
 ENV NODE_ENV=production \
     DATA_DIR=/data \
-    PLATFORM_NAME="ICO Host" \
+    PLATFORM_NAME="YOUSEF GOO HOST" \
     ADMIN_USERNAME=YOUSEF
 
 # Install runtimes required by hosted customer projects.
@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       python3-pip \
       php-cli \
       default-jdk-headless \
+      build-essential \
       unzip \
     && rm -rf /var/lib/apt/lists/*
 
